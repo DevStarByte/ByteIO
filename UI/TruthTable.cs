@@ -2,9 +2,9 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using ByteGPU.Sim;
+using ByteIO.Sim;
 
-namespace ByteGPU.UI;
+namespace ByteIO.UI;
 
 /// <summary>
 /// Input rows (every combination, or a level's test cases) with the wanted and actual outputs. The row

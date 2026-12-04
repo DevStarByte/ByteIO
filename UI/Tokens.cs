@@ -1,9 +1,9 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
-using ByteGPU.Sim;
+using ByteIO.Sim;
 
-namespace ByteGPU.UI;
+namespace ByteIO.UI;
 
 /// <summary>
 /// Token access for custom-drawn controls. Every value comes from Themes/Tokens.axaml,

@@ -4,9 +4,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using ByteGPU.Sim;
+using ByteIO.Sim;
 
-namespace ByteGPU.UI;
+namespace ByteIO.UI;
 
 /// <summary>The interactive board: place chips, route traces, toggle inputs, watch signals.</summary>
 public sealed class CircuitCanvas : Control

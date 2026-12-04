@@ -4,9 +4,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using ByteGPU.Sim;
+using ByteIO.Sim;
 
-namespace ByteGPU.UI;
+namespace ByteIO.UI;
 
 /// <summary>
 /// A card shown above the current screen, plus what should get keyboard focus when it opens.

@@ -1,4 +1,4 @@
-namespace ByteGPU.Sim;
+namespace ByteIO.Sim;
 
 /// <summary>
 /// Career progression: the tutorial gate, a random board of contract offers, the fixed
