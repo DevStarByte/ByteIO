@@ -172,7 +172,21 @@ New("o-pwm"); Part("one", "HIGH"); Part("c", "COUNT2"); Part("nc1", "NOT"); Part
 W("one.Y", "c.EN"); W("c.Q1", "nc1.A"); W("c.Q0", "nc0.A"); W("IN:L1", "a1.A"); W("nc1.Y", "a1.B"); W("IN:L1", "e.A"); W("c.Q1", "e.B");
 W("IN:L0", "a0.A"); W("nc0.Y", "a0.B"); W("e.Y", "b.A"); W("a0.Y", "b.B"); W("a1.Y", "o.A"); W("b.Y", "o.B"); W("o.Y", "OUT:LED");
 Check("COUNT2 and a 2-bit comparison");
-New("o-seg"); TableOutputs(); Check("a MUX tree");
+// 7-segment from gates, using the untested rows 10 to 15 as don't-cares: 24 parts.
+New("o-seg");
+{
+    void G(string key, string type, string x, string y = null) { Part(key, type); W(x, key + "." + Library.Chips[type].Inputs[0]); if (y is not null) W(y, key + "." + Library.Chips[type].Inputs[1]); }
+    G("na", "NOT", "IN:D0"); G("nb", "NOT", "IN:D1"); G("nc", "NOT", "IN:D2");
+    G("ca", "XNOR", "IN:D2", "IN:D0"); G("a1", "OR", "IN:D3", "IN:D1"); G("A", "OR", "a1.Y", "ca.Y");               // A = D3 + D1 + (D2 XNOR D0)
+    G("ba", "XNOR", "IN:D1", "IN:D0"); G("B", "OR", "nc.Y", "ba.Y");                                                // B = !D2 + (D1 XNOR D0)
+    G("c1", "OR", "IN:D2", "nb.Y"); G("C", "OR", "c1.Y", "IN:D0");                                                  // C = D2 + !D1 + D0
+    G("cb", "AND", "IN:D2", "IN:D1"); G("n7", "NAND", "cb.Y", "IN:D0"); G("D", "AND", "A.Y", "n7.Y");              // D = A, except 7
+    G("e1", "OR", "nc.Y", "IN:D1"); G("E", "AND", "na.Y", "e1.Y");                                                  // E = !D0 (!D2 + D1)
+    G("f1", "NOR", "IN:D1", "IN:D0"); G("f2", "NAND", "IN:D1", "IN:D0"); G("f3", "AND", "IN:D2", "f2.Y"); G("f4", "OR", "IN:D3", "f1.Y"); G("F", "OR", "f4.Y", "f3.Y");
+    G("g1", "XOR", "IN:D1", "IN:D2"); G("g2", "AND", "IN:D2", "na.Y"); G("g3", "OR", "IN:D3", "g1.Y"); G("Gs", "OR", "g3.Y", "g2.Y");
+    foreach (var (k, o) in new[] { ("A", "A"), ("B", "B"), ("C", "C"), ("D", "D"), ("E", "E"), ("F", "F"), ("Gs", "G") }) W(k + ".Y", "OUT:" + o);
+}
+Check($"gates with don't-cares ({board.PartCount} parts)");
 New("o-mux"); Part("one", "HIGH"); Part("t", "TOGGLE"); Part("n", "NOT"); Part("seg", "SEG7");
 W("one.Y", "t.T"); W("t.Q", "n.A"); W("n.Y", "OUT:DIG0"); W("t.Q", "OUT:DIG1");
 for (int b = 0; b < 4; b++) { Part("m" + b, "MUX"); W("t.Q", $"m{b}.SEL"); W("IN:X" + b, $"m{b}.A"); W("IN:Y" + b, $"m{b}.B"); W($"m{b}.OUT", "seg.D" + b); }

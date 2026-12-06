@@ -281,7 +281,7 @@ static partial class De_
         ["After the Memory chapter come the I/O chapters: Input (buttons and keyboards), Output (lamps and digit displays), Serial (sending bits down one wire) and Ports and interrupts (how a processor reaches its devices). Most of their boards run on the clock, so check the timing diagram tick by tick."] =
             "Nach dem Kapitel „Speicher“ kommen die I/O-Kapitel: Eingabe (Taster und Tastaturen), Ausgabe (Lampen und Ziffernanzeigen), Seriell (Bits über eine Leitung schicken) sowie Ports und Interrupts (wie ein Prozessor seine Geräte erreicht). Die meisten ihrer Platinen laufen mit dem Takt, also prüf das Zeitdiagramm Takt für Takt.",
         ["Once the tutorial is done, clients post jobs on the contract board: fridges, coffee machines, lifts, ticket kiosks. Delivered contracts pay credits, and credits raise your rank so bigger clients will hire you."] =
-            "Nach dem Tutorial stellen Kunden Aufträge auf die Auftragstafel: Kühlschränke, Kaffeemaschinen, Aufzüge, Fahrkartenautomaten. Abgelieferte Aufträge bringen Credits, und Credits heben deinen Rang, damit dich größere Kunden engagieren.",
+            "Nach dem Tutorial stellen Kunden Aufträge auf die Auftragstafel: Kühlschränke, Kaffeemaschinen, Aufzüge, Fahrkartenautomaten. Abgelieferte Aufträge bringen Credits, und Credits heben deinen Rang, sodass dich auch größere Kunden engagieren.",
         ["Finish these chapters first: {0}."] = "Schließ zuerst diese Kapitel ab: {0}.",
         ["{0} (after {1})"] = "{0} (nach {1})",
     };

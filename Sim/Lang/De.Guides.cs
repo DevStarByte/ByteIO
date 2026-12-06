@@ -371,10 +371,10 @@ static partial class De_
         ["None"] = "Keiner",
         ["What does the REG need to remember?"] = "Was muss sich das REG merken?",
         ["Comparing now with one tick ago is all an edge needs."] =
-            "Mehr als den Vergleich von jetzt mit vor einem Takt braucht eine Flanke nicht.",
+            "Eine Flanke braucht nur den Vergleich zwischen jetzt und einem Takt zuvor.",
         ["How long IN has been 1"] = "Wie lange IN schon 1 ist",
         ["What IN was on the last tick"] = "Was IN im letzten Takt war",
-        ["How many presses there were"] = "Wie viele Drücke es gab",
+        ["How many presses there were"] = "Wie oft gedrückt wurde",
         ["Contacts that bounce"] = "Kontakte, die prellen",
         ["Inside a button, two bits of metal touch. They don't touch cleanly: for a moment they bounce, and the input reads 1, 0, 1, 0 before it settles. A computer fast enough to see that would count one press as several."] =
             "In einem Taster berühren sich zwei Metallstücke. Das passiert nicht sauber: Einen Moment lang prellen sie, und der Eingang liest 1, 0, 1, 0, bevor er sich beruhigt. Ein Computer, der schnell genug ist, das zu sehen, würde einen Druck mehrfach zählen.",
@@ -383,7 +383,7 @@ static partial class De_
         ["Real debouncers wait a few milliseconds, which is many thousands of ticks, but the idea is exactly the same."] =
             "Echte Entpreller warten ein paar Millisekunden, also viele Tausend Takte, aber die Idee ist genau dieselbe.",
         ["You need two memories: what IN was on the last tick, and OUT itself."] =
-            "Du brauchst zwei Speicher: was IN im letzten Takt war, und OUT selbst.",
+            "Du brauchst zwei Speicher: was IN im letzten Takt war und OUT selbst.",
         ["IN agrees with its last value when XNOR of the two is 1."] =
             "IN stimmt mit seinem letzten Wert überein, wenn das XNOR der beiden 1 ist.",
         ["HOLD stores D only on ticks where LOAD is 1. That's what OUT needs."] =
@@ -443,9 +443,9 @@ static partial class De_
         ["A digital output is either on or off. To dim an LED, switch it on and off faster than the eye can follow: on for half the time looks half as bright."] =
             "Ein digitaler Ausgang ist entweder an oder aus. Um eine LED zu dimmen, schalte sie schneller ein und aus, als das Auge folgen kann: Die Hälfte der Zeit an wirkt halb so hell.",
         ["This is pulse-width modulation, PWM. A counter runs round and round, and the LED is on while the count is below the brightness level."] =
-            "Das ist Pulsweitenmodulation, PWM. Ein Zähler läuft immer wieder rund, und die LED ist an, solange der Zählerstand unter der Helligkeitsstufe liegt.",
+            "Das ist Pulsweitenmodulation, PWM. Ein Zähler zählt immer wieder durch, und die LED ist an, solange der Zählerstand unter der Helligkeitsstufe liegt.",
         ["The same trick drives motors, speakers and the backlight of the screen you're reading."] =
-            "Derselbe Trick treibt Motoren, Lautsprecher und die Hintergrundbeleuchtung des Bildschirms an, auf dem du das hier liest.",
+            "Derselbe Trick steuert Motoren, Lautsprecher und die Hintergrundbeleuchtung des Bildschirms, auf dem du das hier liest.",
         ["COUNT2 with EN tied to HIGH gives the count."] = "COUNT2 mit EN an HIGH liefert den Zählerstand.",
         ["Count < L when L1 is 1 and the count's high bit is 0, or when the high bits are equal, L0 is 1 and the count's low bit is 0."] =
             "Zählerstand < L gilt, wenn L1 1 ist und das hohe Bit des Zählers 0, oder wenn die hohen Bits gleich sind, L0 1 ist und das niedrige Bit des Zählers 0.",
@@ -460,16 +460,10 @@ static partial class De_
         ["Seven bars make a digit"] = "Sieben Balken ergeben eine Ziffer",
         ["The digits on clocks, ovens and pumps are built from seven bars, named A to G: A along the top, then clockwise B, C, D, E and F, and G across the middle."] =
             "Die Ziffern auf Uhren, Backöfen und Zapfsäulen bestehen aus sieben Balken namens A bis G: A oben, dann im Uhrzeigersinn B, C, D, E und F, und G quer durch die Mitte.",
-        ["A decoder takes a 4-bit number and lights the right bars. 8 lights all seven, 1 only B and C. Past 9 come the hex digits A, b, C, d, E and F."] =
-            "Ein Decoder nimmt eine 4-Bit-Zahl und lässt die richtigen Balken leuchten. Die 8 lässt alle sieben leuchten, die 1 nur B und C. Nach der 9 kommen die Hex-Ziffern A, b, C, d, E und F.",
         ["Each segment is its own truth table over D0 to D3. Look at the lesson's table one column at a time."] =
             "Jedes Segment ist eine eigene Wahrheitstabelle über D0 bis D3. Schau dir die Tabelle der Lektion Spalte für Spalte an.",
         ["Build one segment at a time and check its column in the table."] =
             "Bau ein Segment nach dem anderen und prüfe jeweils seine Spalte in der Tabelle.",
-        ["A MUX on D3 splits a segment into two smaller tables for D2 D1 D0, and so on down."] =
-            "Ein MUX an D3 teilt ein Segment in zwei kleinere Tabellen für D2 D1 D0, und so weiter nach unten.",
-        ["Segments that are on for most digits are easier to build as \"NOT one of the few where it's off\"."] =
-            "Segmente, die bei den meisten Ziffern an sind, baust du leichter als „NICHT eine der wenigen, bei denen es aus ist“.",
         ["Which segments light up for 1?"] = "Welche Segmente leuchten bei der 1?",
         ["1 is drawn with the two bars on the right."] = "Die 1 wird mit den beiden Balken rechts gezeichnet.",
         ["B and C"] = "B und C",
@@ -551,7 +545,7 @@ static partial class De_
         ["A REG remembers SEND, so on the next tick you know to send the start bit."] =
             "Ein REG merkt sich SEND, damit du im nächsten Takt weißt, dass das Startbit dran ist.",
         ["The line is 0 for the start bit OR for an inverted data bit that is 1: that's a NOR."] =
-            "Die Leitung ist 0 beim Startbit ODER bei einem invertierten Datenbit, das 1 ist: Das ist ein NOR.",
+            "Die Leitung ist 0 beim Startbit OR bei einem invertierten Datenbit, das 1 ist: Das ist ein NOR.",
         ["PISO4's OUT changes on the tick after LOAD, one tick too early. A REG after it delays it by one."] =
             "Der OUT des PISO4 ändert sich im Takt nach LOAD, einen Takt zu früh. Ein REG dahinter verzögert ihn um einen Takt.",
         ["What does the line look like while nothing is being sent?"] = "Wie sieht die Leitung aus, solange nichts gesendet wird?",
@@ -600,7 +594,7 @@ static partial class De_
         ["All of them"] = "Alle",
         ["An output port"] = "Ein Ausgabeport",
         ["When a processor runs an OUT instruction, it puts a port address on the address wires, the value on the data wires, and raises WR (write) for one tick."] =
-            "Führt ein Prozessor einen OUT-Befehl aus, legt er eine Portadresse auf die Adressleitungen, den Wert auf die Datenleitungen und hebt WR (Schreiben) für einen Takt an.",
+            "Führt ein Prozessor einen OUT-Befehl aus, legt er eine Portadresse auf die Adressleitungen, den Wert auf die Datenleitungen und setzt WR (Schreiben) einen Takt lang auf 1.",
         ["The device at that port stores the value in a latch and keeps showing it, long after the processor has moved on. Every other device ignores the write."] =
             "Das Gerät an diesem Port speichert den Wert in einem Latch und zeigt ihn weiter an, lange nachdem der Prozessor weitergemacht hat. Alle anderen Geräte ignorieren den Schreibzugriff.",
         ["This is how your ByteCPU's OUT instruction would light lamps or a digit display."] =
@@ -616,12 +610,12 @@ static partial class De_
             "Der Prozessor macht sofort weiter, aber die Lampen müssen leuchten bleiben.",
         ["The data is only on the wires for one tick"] = "Die Daten liegen nur einen Takt lang auf den Leitungen",
         ["To slow the processor down"] = "Um den Prozessor auszubremsen",
-        ["It doesn't"] = "Gar nicht",
+        ["It doesn't"] = "Braucht er nicht",
         ["Polling or interrupts"] = "Polling oder Interrupts",
         ["A processor can find out about a key press in two ways. Polling: check the keyboard over and over, every few instructions. Easy, but most checks find nothing and waste time."] =
             "Ein Prozessor kann auf zwei Arten von einem Tastendruck erfahren. Polling: die Tastatur immer wieder abfragen, alle paar Befehle. Einfach, aber die meisten Abfragen finden nichts und verschwenden Zeit.",
         ["Interrupts: the device raises a request line, and the processor drops what it's doing to serve it. No time is wasted on empty checks."] =
-            "Interrupts: Das Gerät hebt eine Anfrageleitung an, und der Prozessor lässt alles stehen und liegen, um es zu bedienen. Keine Zeit geht für leere Abfragen verloren.",
+            "Interrupts: Das Gerät setzt eine Anfrageleitung auf 1, und der Prozessor lässt alles stehen und liegen, um es zu bedienen. Keine Zeit geht für leere Abfragen verloren.",
         ["A request can be a short pulse, gone before the processor looks. So an interrupt flag catches the rising edge of REQ and holds it until the processor says ACK: \"seen it\"."] =
             "Eine Anfrage kann ein kurzer Impuls sein, der schon vorbei ist, bevor der Prozessor hinschaut. Darum fängt ein Interrupt-Flag die steigende Flanke von REQ und hält sie, bis der Prozessor ACK sagt: „Gesehen.“",
         ["Your EDGE part spots the rising edge."] = "Dein EDGE-Bauteil erkennt die steigende Flanke.",
@@ -629,19 +623,19 @@ static partial class De_
         ["Putting the edge first in the OR makes a new request beat ACK."] =
             "Steht die Flanke im OR, gewinnt eine neue Anfrage gegen ACK.",
         ["A processor checks a button 1000 times a second, and it's pressed once a minute. Which approach wastes more time?"] =
-            "Ein Prozessor prüft einen Taster 1000-mal pro Sekunde, und er wird einmal pro Minute gedrückt. Welcher Ansatz verschwendet mehr Zeit?",
+            "Ein Prozessor prüft einen Taster 1000-mal pro Sekunde, und der Taster wird einmal pro Minute gedrückt. Welcher Ansatz verschwendet mehr Zeit?",
         ["Almost every one of those checks finds nothing."] = "Fast jede dieser Abfragen findet nichts.",
         ["REQ pulses for one tick while the processor is busy. Is the request lost?"] =
-            "REQ pulst einen Takt lang, während der Prozessor beschäftigt ist. Geht die Anfrage verloren?",
+            "REQ gibt einen Impuls von einem Takt, während der Prozessor beschäftigt ist. Geht die Anfrage verloren?",
         ["That's the whole point of the flag."] = "Genau dafür ist das Flag da.",
         ["No, the flag holds it"] = "Nein, das Flag hält sie fest",
         ["Who goes first?"] = "Wer ist zuerst dran?",
         ["A computer has many devices but its processor has one interrupt line. An interrupt controller collects all the requests, decides which one to serve first, and tells the processor which device it was: the vector."] =
             "Ein Computer hat viele Geräte, aber sein Prozessor nur eine Interrupt-Leitung. Ein Interrupt-Controller sammelt alle Anfragen, entscheidet, welche zuerst bedient wird, und sagt dem Prozessor, welches Gerät es war: den Vektor.",
         ["Masks let the processor ignore a device for a while, for example during a task that mustn't be interrupted. A masked flag stays set and counts again once its mask is back."] =
-            "Mit Masken kann der Prozessor ein Gerät eine Weile ignorieren, etwa während einer Aufgabe, die nicht unterbrochen werden darf. Ein maskiertes Flag bleibt gesetzt und zählt wieder, sobald seine Maske zurück ist.",
+            "Mit Masken kann der Prozessor ein Gerät eine Weile ignorieren, etwa während einer Aufgabe, die nicht unterbrochen werden darf. Ein maskiertes Flag bleibt gesetzt und zählt wieder, sobald seine Maske wieder 1 ist.",
         ["When the processor answers with ACK, only the device it was told about is cleared. The other one keeps waiting its turn."] =
-            "Antwortet der Prozessor mit ACK, wird nur das Gerät gelöscht, das ihm gemeldet wurde. Das andere wartet weiter, bis es dran ist.",
+            "Antwortet der Prozessor mit ACK, wird nur das Flag des Geräts gelöscht, das ihm gemeldet wurde. Das andere wartet weiter, bis es dran ist.",
         ["Two IRQ parts hold the flags."] = "Zwei IRQ-Bauteile halten die Flags.",
         ["A flag counts when it's set AND its mask is 1."] = "Ein Flag zählt, wenn es gesetzt ist AND seine Maske 1 ist.",
         ["VEC is 1 when device 1 counts and device 0 doesn't."] = "VEC ist 1, wenn Gerät 1 zählt und Gerät 0 nicht.",
@@ -650,6 +644,16 @@ static partial class De_
         ["Both devices request and both masks are 1. What is VEC?"] = "Beide Geräte fragen an, und beide Masken sind 1. Was ist VEC?",
         ["Device 0 goes first."] = "Gerät 0 ist zuerst dran.",
         ["Device 1's flag is set, but M1 is 0. What is INT?"] = "Das Flag von Gerät 1 ist gesetzt, aber M1 ist 0. Was ist INT?",
-        ["A masked flag doesn't count until its mask is 1 again."] = "Ein maskiertes Flag zählt nicht, bis seine Maske wieder 1 ist.",
+        ["A masked flag doesn't count until its mask is 1 again."] = "Ein maskiertes Flag zählt erst wieder, wenn seine Maske wieder 1 ist.",
+        ["A decoder takes a 4-bit number and lights the right bars: 8 lights all seven, 1 only B and C."] =
+            "Ein Decoder nimmt eine 4-Bit-Zahl und lässt die richtigen Balken leuchten: Die 8 lässt alle sieben leuchten, die 1 nur B und C.",
+        ["Four bits can count to 15, but there are only ten digits. The rows for 10 to 15 are never tested, so you may pick whatever is simplest for them. That's why D3 alone tells 8 and 9 apart from the rest: no other digit has it."] =
+            "Vier Bits zählen bis 15, aber es gibt nur zehn Ziffern. Die Zeilen für 10 bis 15 werden nie getestet, also darfst du für sie wählen, was am einfachsten ist. Deshalb unterscheidet D3 allein die 8 und die 9 vom Rest: Keine andere Ziffer hat es.",
+        ["Segments that are on for most digits are easier to build as \"NOT one of the few where it's off\". Segment C is only off for 2."] =
+            "Segmente, die bei den meisten Ziffern an sind, baust du leichter als „NOT eine der wenigen, bei denen es aus ist“. Segment C ist nur bei der 2 aus.",
+        ["A segment that is on for 8 and 9 can simply OR in D3."] =
+            "Ein Segment, das bei 8 und 9 an ist, kann D3 einfach per OR dazunehmen.",
+        ["A MUX tree always works: a MUX on one bit splits a table into two smaller ones."] =
+            "Ein MUX-Baum klappt immer: Ein MUX an einem Bit teilt eine Tabelle in zwei kleinere.",
     };
 }

@@ -18,10 +18,10 @@ public static class Library
     // ---------- I/O models, shared by the chips and the levels that test them ----------
 
     static readonly string[] Segments = ["A", "B", "C", "D", "E", "F", "G"];
-    /// <summary>Segments A to G lit for each hex digit 0 to F.</summary>
+    /// <summary>Segments A to G lit for each digit 0 to 9; 10 to 15 aren't digits and stay dark.</summary>
     static readonly string[] SegFont =
         ["1111110", "0110000", "1101101", "1111001", "0110011", "1011011", "1011111", "1110000",
-         "1111111", "1111011", "1110111", "0011111", "1001110", "0111101", "1001111", "1000111"];
+         "1111111", "1111011", "0000000", "0000000", "0000000", "0000000", "0000000", "0000000"];
     static bool[] Seg7(int v) => SegFont[v].Select(c => c == '1').ToArray();
     static bool Parity(int v) => System.Numerics.BitOperations.PopCount((uint)v) % 2 == 1;
 
@@ -83,7 +83,7 @@ public static class Library
         new() { Name = "ENC4", Summary = "Key encoder: C1 C0 is the number of the highest key that is down (K0 to K3), ANY is 1 while any key is down.", Cost = 14,
                 Inputs = Pins("K", 4), Outputs = ["C0", "C1", "ANY"], Category = ChipCategory.Routing,
                 Eval = i => { int c = i[3] ? 3 : i[2] ? 2 : i[1] ? 1 : 0; return [Bit(c, 0), Bit(c, 1), i.Any(b => b)]; } },
-        new() { Name = "SEG7", Summary = "7-segment decoder: lights the segments A to G that draw the hex digit D3 D2 D1 D0 (0 to F).", Cost = 40,
+        new() { Name = "SEG7", Summary = "7-segment decoder: lights the segments A to G that draw the digit D3 D2 D1 D0 (0 to 9). For 10 to 15 every segment stays dark.", Cost = 40,
                 Inputs = Pins("D", 4), Outputs = Segments, Category = ChipCategory.Routing, Eval = i => Seg7(N(i, 0, 4)) },
         new() { Name = "PAR4", Summary = "Parity: P is 1 when an odd number of D0 to D3 are 1, so data plus P always holds an even number of ones.", Cost = 12,
                 Inputs = Pins("D", 4), Outputs = ["P"], Category = ChipCategory.Routing, Eval = i => [Parity(N(i, 0, 4))] },
@@ -227,8 +227,8 @@ public static class Library
             Sequence = Seq(Nums(2, 3, 3, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 2, 2, 2, 2), (i, s) => ([s < N(i, 0, 2)], (s + 1) & 3)),
             Description = "An LED is either on or off, but switch it fast enough and your eye sees it dimmed.\n\nCount ticks round from 0 to 3. Light the LED while the count is less than the brightness L1 L0: level 0 is off, level 3 is on for 3 ticks out of 4.\n\nHint: a counter and a comparison." },
         new() { Id = "o-seg", Kind = LevelKind.Lesson, Chapter = "Output", Title = "7-segment decoder", Unlocks = "SEG7",
-            Inputs = Pins("D", 4), Outputs = Segments, Spec = Chips["SEG7"].Eval,
-            Description = "A digit display has seven bars, A at the top, then clockwise B, C, D, E, F, and G across the middle.\n\nLight the bars that draw the hex digit D3 D2 D1 D0: 0 to 9, then A, b, C, d, E and F. The table shows every one." },
+            Inputs = Pins("D", 4), Outputs = Segments, Spec = Chips["SEG7"].Eval, Cases = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+            Description = "A digit display has seven bars, A at the top, then clockwise B, C, D, E, F, and G across the middle.\n\nLight the bars that draw the digit D3 D2 D1 D0, from 0 to 9. Numbers 10 to 15 aren't digits, so they're not tested: whatever your circuit shows for them is fine, and that freedom makes it much smaller." },
         new() { Id = "o-mux", Kind = LevelKind.Lesson, Chapter = "Output", Title = "Display controller",
             Inputs = [.. Pins("X", 4), .. Pins("Y", 4)], Outputs = [.. Segments, "DIG0", "DIG1"],
             Sequence = Seq([.. Nums(4, 1, 1, 1, 1, 4, 4, 4, 4, 9, 9, 9, 9, 0, 0, 7, 7), .. Nums(4, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 8, 8, 3, 3)],
@@ -506,8 +506,8 @@ public static class Library
         new() { Id = "scoreboard", Kind = LevelKind.Contract, Budget = 80, Title = "Scoreboard digit",
             Client = "Arcadia Pinball", Contact = "Bea Lindqvist, cabinet hardware", Payout = 480, MinCredits = 700, Requires = ["o-seg"],
             Inputs = Pins("D", 4), Outputs = Segments,
-            Spec = i => N(i, 0, 4) == 0 ? new bool[7] : Seg7(N(i, 0, 4)),
-            Description = "Our score shows on digit displays, and a score of 0042 looks silly.\n\nThis is the tens digit. Draw D3 D2 D1 D0 on the segments A to G like any hex digit, but leave every segment dark when the digit is 0." },
+            Spec = i => N(i, 0, 4) == 0 ? new bool[7] : Seg7(N(i, 0, 4)), Cases = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+            Description = "Our score shows on digit displays, and a score of 0042 looks silly.\n\nThis is the tens digit. Draw the digit D3 D2 D1 D0 (0 to 9) on the segments A to G, but leave every segment dark when it is 0." },
         new() { Id = "baud", Kind = LevelKind.Contract, Budget = 24, Title = "Baud divider",
             Client = "DataStream Networks", Contact = "Sana Iqbal, protocols", Payout = 400, MinCredits = 250, Requires = ["m-count"],
             Inputs = ["EN"], Outputs = ["TICK"],

@@ -379,13 +379,15 @@ public static class LessonGuides
         ["o-seg"] = new("Seven bars make a digit",
             [
                 "The digits on clocks, ovens and pumps are built from seven bars, named A to G: A along the top, then clockwise B, C, D, E and F, and G across the middle.",
-                "A decoder takes a 4-bit number and lights the right bars. 8 lights all seven, 1 only B and C. Past 9 come the hex digits A, b, C, d, E and F.",
+                "A decoder takes a 4-bit number and lights the right bars: 8 lights all seven, 1 only B and C.",
+                "Four bits can count to 15, but there are only ten digits. The rows for 10 to 15 are never tested, so you may pick whatever is simplest for them. That's why D3 alone tells 8 and 9 apart from the rest: no other digit has it.",
                 "Each segment is its own truth table over D0 to D3. Look at the lesson's table one column at a time.",
             ],
             [
                 "Build one segment at a time and check its column in the table.",
-                "A MUX on D3 splits a segment into two smaller tables for D2 D1 D0, and so on down.",
-                "Segments that are on for most digits are easier to build as \"NOT one of the few where it's off\".",
+                "Segments that are on for most digits are easier to build as \"NOT one of the few where it's off\". Segment C is only off for 2.",
+                "A segment that is on for 8 and 9 can simply OR in D3.",
+                "A MUX tree always works: a MUX on one bit splits a table into two smaller ones.",
             ],
             [
                 Q("Which segments light up for 1?", ["B and C", "E and F", "A and D"], 0,

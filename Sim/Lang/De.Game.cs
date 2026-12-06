@@ -162,6 +162,6 @@ static partial class De_
 
         // ---------- ByteIO ----------
         ["A computer talking to the world through I/O chips you built from a single NAND gate. Built with {0} parts."] =
-            "Ein Computer, der über I/O-Chips mit der Welt spricht, die du aus einem einzigen NAND-Gatter gebaut hast. Gebaut mit {0} Bauteilen.",
+            "Ein Computer, der über I/O-Chips, die du aus einem einzigen NAND-Gatter gebaut hast, mit der Welt spricht. Gebaut mit {0} Bauteilen.",
     };
 }
