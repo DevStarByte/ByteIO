@@ -282,95 +282,296 @@ public static class LessonGuides
                     "That's exactly when bit 0 carries."),
             ]),
 
-        // ---------- Graphics: how a GPU draws ----------
-        ["g-top"] = new("How a GPU draws",
+        // ---------- Input: buttons and keyboards ----------
+        ["i-edge"] = new("The moment of a press",
             [
-                "A screen is a grid of pixels. This one is 8 pixels wide and 8 tall, 64 in all. A GPU, a graphics chip, draws a picture by deciding for every single pixel whether it lights up.",
-                "It does that with a small circuit called a shader. The same shader runs once for every pixel, and its inputs say which pixel it's working on: X counts columns from 0 on the left to 7 on the right, Y counts rows from 0 at the top to 7 at the bottom.",
-                "X and Y are 3-bit numbers, so each arrives on three wires: X0 is worth 1, X1 is worth 2 and X2 is worth 4. The pixel at X = 5, Y = 2 gets X2 X1 X0 = 1 0 1 and Y2 Y1 Y0 = 0 1 0.",
-                "Whatever the shader puts on ON lights that pixel. Run the tests and your picture builds up pixel by pixel, next to the target.",
+                "A button wired to an input reads 1 for as long as a finger holds it down, which can be dozens of ticks. Most of the time the computer only cares about the moment it went down: one press, one action.",
+                "That moment is a rising edge: the input is 1 now and was 0 on the tick before. Remember the last tick's value in a REG and compare.",
+                "Finish this lesson and the circuit becomes a part, EDGE, for every job that reacts to a press.",
             ],
             [
-                "Y2 is 1 on the bottom four rows (Y is 4 to 7) and 0 on the top four.",
-                "Flip the inputs on the board by hand and watch the screen: the outlined pixel is the one those inputs stand for.",
-                "One part is enough.",
+                "A REG fed from IN shows on Q what IN was on the last tick.",
+                "\"1 now and 0 before\" is one AND and one NOT.",
+                "Step the clock by hand and watch RISE flash for a single tick.",
             ],
             [
-                Q("Which pixels have X2 = 1?", ["The left half", "The right half", "Every other column"], 1,
-                    "X2 is worth 4, so it's 1 for X = 4, 5, 6 and 7: the right half."),
-                Q("How many times does the shader run to draw one picture?", ["Once", "8 times", "64 times"], 2,
-                    "Once for every pixel, and the screen has 8 × 8 = 64."),
-            ],
-            Reference: "NOT"),
-
-        ["g-corner"] = new("Combining X and Y",
-            [
-                "One bit of X picks out a band of columns, and one bit of Y a band of rows. Combine them with gates and you can pick out a region.",
-                "AND keeps only the pixels where both bands cross. OR lights every pixel in either band.",
-                "The top-left square is where X is less than 4 and Y is less than 4, so X2 is 0 and Y2 is 0.",
-            ],
-            [
-                "\"X2 is 0 and Y2 is 0\" is the same as \"neither X2 nor Y2 is 1\".",
-                "You've built a gate for exactly that.",
-            ],
-            [
-                Q("Which pixels does X2 OR Y2 light?", ["Only the bottom-right square", "Everything except the top-left square", "Only the top-left square"], 1,
-                    "OR lights a pixel when either bit is 1. Only where both are 0, in the top-left square, does it stay dark."),
-                Q("Is the pixel at X = 2, Y = 6 inside the top-left square?", ["Yes", "No"], 1,
-                    "Y = 6 is 4 or more, so the pixel is in the bottom half."),
-            ],
-            Reference: "NOR"),
-
-        ["g-quads"] = new("Patterns from bits",
-            [
-                "XOR is 1 when its inputs differ. On a screen that draws a checkerboard: X2 XOR Y2 lights the quarters where left-or-right and top-or-bottom disagree.",
-                "The bit you pick sets the size of the squares. X2 changes every 4 pixels, X1 every 2 and X0 on every pixel.",
-            ],
-            [
-                "One gate does it.",
-                "Compare your screen with the target after a run: wrong pixels get a red outline.",
-            ],
-            [
-                Q("How often does X1 change, going from left to right?", ["Every pixel", "Every 2 pixels", "Every 4 pixels"], 1,
-                    "X1 is worth 2, so across the screen it goes 0 0 1 1 0 0 1 1."),
-                Q("Which shader draws a checkerboard of single pixels?", ["X0 XOR Y0", "X2 XOR Y2", "X0 AND Y0"], 0,
-                    "X0 and Y0 change on every pixel, so their XOR does too."),
-            ],
-            Reference: "XOR"),
-
-        ["g-color"] = new("Red, green and blue",
-            [
-                "Every pixel on a real screen is three tiny lights: red, green and blue. Mixing them makes every other colour.",
-                "This shader has three outputs, R, G and B, one for each light. Here each light is simply on or off, which gives 8 colours: black, red, green, blue, their mixes and white.",
-                "Red and green make yellow, red and blue make magenta, green and blue make cyan, and all three make white.",
-            ],
-            [
-                "Each output is its own little shader. Wire them up one at a time and watch the picture change.",
-                "You've built all three in this chapter already.",
-            ],
-            [
-                Q("R = 1, G = 1 and B = 0. What colour is the pixel?", ["Yellow", "White", "Magenta"], 0,
-                    "Red and green light together look yellow."),
-                Q("What colour does the top-right quarter get in this lesson?", ["Red", "Yellow", "Green"], 1,
-                    "It's in the top half (R) and the right half (G), but not in the corner square (B). Red and green make yellow."),
+                Q("IN reads 0, 1, 1, 1 on four ticks. How many times is RISE 1?", ["Once", "Three times", "Never"], 0,
+                    "Only on the tick IN changes from 0 to 1. Holding it doesn't count again."),
+                Q("What does the REG need to remember?", ["How long IN has been 1", "What IN was on the last tick", "How many presses there were"], 1,
+                    "Comparing now with one tick ago is all an edge needs."),
             ]),
 
-        ["checker"] = new("Your first real picture",
+        ["i-debounce"] = new("Contacts that bounce",
             [
-                "Lumen Games is building a game console and needs a graphics chip. Before they hire anyone, they ask for a test piece: the boot screen, a checkerboard of 2×2 squares.",
-                "It's the quarters pattern again, only smaller. Pick the bits that change every 2 pixels.",
-                "Finish it and your shader becomes a part, CHECKER. Lumen Games will send you more graphics work once you're a senior engineer.",
+                "Inside a button, two bits of metal touch. They don't touch cleanly: for a moment they bounce, and the input reads 1, 0, 1, 0 before it settles. A computer fast enough to see that would count one press as several.",
+                "A debouncer waits until the input has stopped changing. Here that means two ticks in a row with the same value. Only then does OUT follow it. A single flicker never reaches OUT.",
+                "Real debouncers wait a few milliseconds, which is many thousands of ticks, but the idea is exactly the same.",
             ],
             [
-                "X1 and Y1 change every 2 pixels.",
-                "One gate, just like the quarters.",
+                "You need two memories: what IN was on the last tick, and OUT itself.",
+                "IN agrees with its last value when XNOR of the two is 1.",
+                "HOLD stores D only on ticks where LOAD is 1. That's what OUT needs.",
             ],
             [
-                Q("Which bits make 2×2 squares?", ["X0 and Y0", "X1 and Y1", "X2 and Y2"], 1,
-                    "Bit 1 is worth 2, so it flips every 2 pixels."),
-                Q("Is the pixel at X = 2, Y = 0 lit in the target?", ["Yes", "No"], 0,
-                    "X = 2 has X1 = 1 and Y = 0 has Y1 = 0. They differ, so XOR gives 1."),
+                Q("OUT is 0. IN reads 1, then 0, then 1. Does OUT change?", ["Yes, to 1", "No, it stays 0"], 1,
+                    "IN never reads the same on two ticks in a row, so it's still bouncing."),
+                Q("IN reads 1 on two ticks in a row. When does OUT show 1?", ["On the second of those ticks", "On the tick after", "Two ticks after"], 1,
+                    "OUT is stored in memory, so it shows the new value from the next tick."),
+            ],
+            Reference: "XNOR"),
+
+        ["i-encode"] = new("From keys to a number",
+            [
+                "Four keys could each get their own wire into the processor, but a keyboard has a hundred keys. Instead an encoder turns \"which key\" into a number: four keys fit in two bits.",
+                "When two keys are down at once, something has to win. A priority encoder lets the highest-numbered key win.",
+                "ANY tells the computer whether to look at the number at all: with no key down, C1 C0 is 0, just as it is for K0.",
+            ],
+            [
+                "C1 is 1 for keys 2 and 3.",
+                "C0 is 1 for key 3, and for key 1 only when key 2 isn't down.",
+                "ANY is an OR of all four keys.",
+            ],
+            [
+                Q("K1 and K2 are both down. What is C1 C0?", ["01", "10", "11"], 1,
+                    "Key 2 is the higher one, and 2 is 10 in binary."),
+                Q("Why does the encoder need ANY?", ["To tell key 0 from no key at all", "To count the keys", "To speed it up"], 0,
+                    "Both give C1 C0 = 00, so ANY is the only way to tell them apart."),
+            ],
+            Reference: "OR"),
+
+        ["i-scan"] = new("Scanning a keyboard",
+            [
+                "Eight keys would need eight wires. A keyboard matrix needs only six: the keys sit where 4 row wires cross 2 column wires, and a key joins its row and column when it's down.",
+                "To find out which key is down, power one row at a time and see which column lights up. A key that shows up on COL1 while ROW2 is powered must be the key in row 2, column 1.",
+                "This is called scanning, and every keyboard does it many times a second. A counter picks the row, a decoder turns the row number into one powered row wire.",
+                "The test only feeds a column a 1 while the row of a pressed key is powered, just as a real keyboard would.",
+            ],
+            [
+                "COUNT2 with EN tied to HIGH counts 0, 1, 2, 3 and round again on its own.",
+                "ROW2 is 1 when the count is 2: Q1 AND NOT Q0.",
+                "K2 K1 is simply the count. K0 is COL1.",
+            ],
+            [
+                Q("ROW3 is powered and COL0 lights up. Which key is down?", ["Key 3", "Key 6", "Key 7"], 1,
+                    "Row 3, column 0: 3 × 2 + 0 = 6."),
+                Q("How many wires does a 16 × 8 matrix need for 128 keys?", ["24", "128", "16"], 0,
+                    "16 rows plus 8 columns. That's why keyboards scan."),
+            ]),
+
+        // ---------- Output: lamps and displays ----------
+        ["o-pwm"] = new("Dimming by blinking",
+            [
+                "A digital output is either on or off. To dim an LED, switch it on and off faster than the eye can follow: on for half the time looks half as bright.",
+                "This is pulse-width modulation, PWM. A counter runs round and round, and the LED is on while the count is below the brightness level.",
+                "The same trick drives motors, speakers and the backlight of the screen you're reading.",
+            ],
+            [
+                "COUNT2 with EN tied to HIGH gives the count.",
+                "Count < L when L1 is 1 and the count's high bit is 0, or when the high bits are equal, L0 is 1 and the count's low bit is 0.",
+            ],
+            [
+                Q("The brightness is 2. On how many of every 4 ticks is the LED on?", ["1", "2", "3"], 1,
+                    "Counts 0 and 1 are below 2."),
+                Q("Why does brightness 3 never light the LED on every tick?", ["The count can be 3, and 3 is not less than 3", "The counter skips 3", "LEDs need a rest"], 0,
+                    "With 2 bits, full brightness would need a level of 4."),
+            ]),
+
+        ["o-seg"] = new("Seven bars make a digit",
+            [
+                "The digits on clocks, ovens and pumps are built from seven bars, named A to G: A along the top, then clockwise B, C, D, E and F, and G across the middle.",
+                "A decoder takes a 4-bit number and lights the right bars. 8 lights all seven, 1 only B and C. Past 9 come the hex digits A, b, C, d, E and F.",
+                "Each segment is its own truth table over D0 to D3. Look at the lesson's table one column at a time.",
+            ],
+            [
+                "Build one segment at a time and check its column in the table.",
+                "A MUX on D3 splits a segment into two smaller tables for D2 D1 D0, and so on down.",
+                "Segments that are on for most digits are easier to build as \"NOT one of the few where it's off\".",
+            ],
+            [
+                Q("Which segments light up for 1?", ["B and C", "E and F", "A and D"], 0,
+                    "1 is drawn with the two bars on the right."),
+                Q("Which digit lights all segments except G?", ["8", "0", "6"], 1,
+                    "0 is a ring: every bar except the middle one."),
+            ],
+            Reference: "MUX"),
+
+        ["o-mux"] = new("Taking turns",
+            [
+                "A display with four digits would need 28 segment wires. Instead the digits share one set: the controller switches on one digit at a time and puts that digit's segments on the shared wires.",
+                "It switches so fast that every digit looks lit all the time. This is called multiplexing.",
+                "Here there are two digits. DIG0 and DIG1 switch the digits on, and the segments show X while DIG0 is on and Y while DIG1 is on.",
+            ],
+            [
+                "TOGGLE with T tied to HIGH flips on every tick.",
+                "Four MUXes pick X or Y, and your SEG7 draws whichever was picked.",
+            ],
+            [
+                Q("How many digits are lit at any one moment?", ["One", "Both"], 0,
+                    "Only one, but the switching is too fast to see."),
+                Q("A display has 8 digits sharing one set of segments. How long is each digit lit?", ["All the time", "Half the time", "An eighth of the time"], 2,
+                    "They take turns, so each gets one slot in eight."),
+            ]),
+
+        // ---------- Serial: one wire, one bit at a time ----------
+        ["s-parity"] = new("Catching a flipped bit",
+            [
+                "Wires are noisy. Now and then a bit flips on the way. A parity bit adds one extra bit to every message so the receiver can notice.",
+                "With even parity, the sender picks the extra bit so the total number of ones is even. If one bit flips on the way, the count turns odd and the receiver knows something went wrong.",
+                "XOR of all the bits is 1 exactly when an odd number of them are 1.",
+            ],
+            [
+                "Three XORs are enough.",
+            ],
+            [
+                Q("The data is 1011. What is P?", ["0", "1"], 1,
+                    "Three ones is odd, so P = 1 makes it four."),
+                Q("Two bits flip on the way. Does parity notice?", ["Yes", "No"], 1,
+                    "Two flips keep the count even. Parity only catches an odd number of flips."),
             ],
             Reference: "XOR"),
+
+        ["s-sipo"] = new("Collecting bits",
+            [
+                "A serial line sends one bit per tick down a single wire. To use the data, the receiver collects the bits until it has a whole number.",
+                "A shift register does that: a row of REGs, each passing its bit to the next on every tick. The newest bit is in Q0 and the oldest in Q3.",
+                "\"Serial in, parallel out\": one wire in, four wires out.",
+            ],
+            [
+                "Four REGs in a row: IN into the first, each Q into the next D.",
+            ],
+            [
+                Q("IN reads 1, 0, 0, 0 on four ticks. Where is that 1 after the fourth tick?", ["Q0", "Q3", "It's gone"], 1,
+                    "It moved up one place every tick: Q0, Q1, Q2, then Q3."),
+                Q("How many ticks does it take to collect 4 bits?", ["1", "4", "8"], 1,
+                    "One bit arrives per tick."),
+            ]),
+
+        ["s-piso"] = new("Sending bits one by one",
+            [
+                "The sender does the opposite: it loads four bits at once, then pushes them out one per tick.",
+                "On a LOAD tick each REG takes its D input. On every other tick each REG takes the bit from the REG above it, so the bits move down toward OUT and the lowest bit leaves first.",
+                "The top REG has nothing above it, so a 0 moves in. After four ticks the register is empty.",
+            ],
+            [
+                "In front of each REG, a MUX with SEL = LOAD picks between shifting (A) and loading (B).",
+                "An input with nothing wired to it reads 0.",
+            ],
+            [
+                Q("You load 1100 (D3 to D0). What comes out on the next four ticks?", ["0, 0, 1, 1", "1, 1, 0, 0", "1, 0, 1, 0"], 0,
+                    "D0 comes out first, then D1, D2 and D3."),
+                Q("What does OUT show after all four bits are out?", ["0", "1", "The last bit again"], 0,
+                    "Zeros shifted in behind the data."),
+            ],
+            Reference: "MUX"),
+
+        ["s-tx"] = new("A UART frame",
+            [
+                "A UART (universal asynchronous receiver-transmitter) is the oldest trick in serial: printers, modems, GPS modules and debug ports all speak it.",
+                "The line rests at 1. To send, the transmitter pulls it to 0 for one tick, the start bit, so the receiver knows data is coming. Then it sends the data bits, lowest first, and finally returns to 1, the stop bit.",
+                "Your PISO4 shifts zeros in behind the data, but the line must rest at 1. Store the data inverted and invert the line back: those zeros then come out as ones.",
+            ],
+            [
+                "A REG remembers SEND, so on the next tick you know to send the start bit.",
+                "The line is 0 for the start bit OR for an inverted data bit that is 1: that's a NOR.",
+                "PISO4's OUT changes on the tick after LOAD, one tick too early. A REG after it delays it by one.",
+            ],
+            [
+                Q("What does the line look like while nothing is being sent?", ["0", "1"], 1,
+                    "It rests at 1, so a start bit (0) stands out."),
+                Q("You send the number 6 (0110). What goes down the line, start to stop?", ["0, 0, 1, 1, 0, 1", "0, 0, 1, 1, 0, 0", "1, 0, 1, 1, 0, 1"], 0,
+                    "Start 0, then D0 = 0, D1 = 1, D2 = 1, D3 = 0, then the stop bit 1."),
+            ]),
+
+        ["s-rx"] = new("Listening on the line",
+            [
+                "The receiver watches the resting line. When it drops to 0, that's a start bit, and the next four ticks bring the data bits.",
+                "While a frame is coming in, the receiver is busy and must not mistake a 0 data bit for a new start bit. A busy flag and a counter keep track.",
+                "When the last data bit arrives, copy all four into HOLDs and raise READY so the processor knows a new number is waiting.",
+            ],
+            [
+                "busy goes to 1 on a 0 while idle, and back to 0 on the last data bit.",
+                "COUNT2 with EN = busy counts the data bits: the last one comes when the count is 3.",
+                "On that tick, your shift register holds the first three bits and RX itself is the fourth.",
+                "READY is just the \"last bit\" signal stored in a REG for one tick.",
+            ],
+            [
+                Q("The line is idle and reads 0. What is that?", ["A data bit", "A start bit", "The stop bit"], 1,
+                    "An idle line rests at 1, so a 0 can only start a frame."),
+                Q("During a frame, a data bit is 0. Should that start a new frame?", ["Yes", "No"], 1,
+                    "That's why the receiver needs to know it's busy."),
+            ]),
+
+        // ---------- Ports and interrupts ----------
+        ["p-dec"] = new("Picking a device",
+            [
+                "A processor shares one set of wires with all its devices. It picks the one it means with an address, and each device only listens when its own address comes up.",
+                "A decoder turns the address into one wire per device. Each output is 1 for exactly one address, and only while EN says the processor is actually talking.",
+                "Your DEC2 is the same chip ByteMemory uses to pick a memory cell, so it fits on the same boards.",
+            ],
+            [
+                "Y2 is A1 AND NOT A0 AND EN.",
+                "Two NOTs and a pair of ANDs per output are enough.",
+            ],
+            [
+                Q("A1 A0 = 11 and EN = 1. Which output is 1?", ["Y1", "Y3", "Y0"], 1,
+                    "11 in binary is 3."),
+                Q("EN = 0 and A1 A0 = 10. Which outputs are 1?", ["Y2", "None", "All of them"], 1,
+                    "Without EN, nobody is being addressed."),
+            ],
+            Reference: "AND"),
+
+        ["p-port"] = new("An output port",
+            [
+                "When a processor runs an OUT instruction, it puts a port address on the address wires, the value on the data wires, and raises WR (write) for one tick.",
+                "The device at that port stores the value in a latch and keeps showing it, long after the processor has moved on. Every other device ignores the write.",
+                "This is how your ByteCPU's OUT instruction would light lamps or a digit display.",
+            ],
+            [
+                "DEC2 with EN = WR gives a write signal for each port.",
+                "Four HOLDs load D0 to D3 when port 2's line is 1.",
+            ],
+            [
+                Q("The processor writes to port 1. What happens to Q?", ["It takes the new value", "It keeps its value"], 1,
+                    "Port 1 belongs to another device."),
+                Q("Why does the port need memory?", ["The data is only on the wires for one tick", "To slow the processor down", "It doesn't"], 0,
+                    "The processor moves on right away, but the lamps must stay lit."),
+            ]),
+
+        ["p-irq"] = new("Polling or interrupts",
+            [
+                "A processor can find out about a key press in two ways. Polling: check the keyboard over and over, every few instructions. Easy, but most checks find nothing and waste time.",
+                "Interrupts: the device raises a request line, and the processor drops what it's doing to serve it. No time is wasted on empty checks.",
+                "A request can be a short pulse, gone before the processor looks. So an interrupt flag catches the rising edge of REQ and holds it until the processor says ACK: \"seen it\".",
+            ],
+            [
+                "Your EDGE part spots the rising edge.",
+                "The flag is a REG: next = edge OR (flag AND NOT ACK).",
+                "Putting the edge first in the OR makes a new request beat ACK.",
+            ],
+            [
+                Q("A processor checks a button 1000 times a second, and it's pressed once a minute. Which approach wastes more time?", ["Polling", "Interrupts"], 0,
+                    "Almost every one of those checks finds nothing."),
+                Q("REQ pulses for one tick while the processor is busy. Is the request lost?", ["Yes", "No, the flag holds it"], 1,
+                    "That's the whole point of the flag."),
+            ]),
+
+        ["p-pic"] = new("Who goes first?",
+            [
+                "A computer has many devices but its processor has one interrupt line. An interrupt controller collects all the requests, decides which one to serve first, and tells the processor which device it was: the vector.",
+                "Masks let the processor ignore a device for a while, for example during a task that mustn't be interrupted. A masked flag stays set and counts again once its mask is back.",
+                "When the processor answers with ACK, only the device it was told about is cleared. The other one keeps waiting its turn.",
+            ],
+            [
+                "Two IRQ parts hold the flags.",
+                "A flag counts when it's set AND its mask is 1.",
+                "VEC is 1 when device 1 counts and device 0 doesn't.",
+                "Each IRQ's ACK is the processor's ACK AND \"VEC points at me\". A loop through an IRQ's memory is fine.",
+            ],
+            [
+                Q("Both devices request and both masks are 1. What is VEC?", ["0", "1"], 0,
+                    "Device 0 goes first."),
+                Q("Device 1's flag is set, but M1 is 0. What is INT?", ["0", "1"], 0,
+                    "A masked flag doesn't count until its mask is 1 again."),
+            ]),
     };
 }

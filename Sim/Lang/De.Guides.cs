@@ -336,113 +336,320 @@ static partial class De_
         // ---- Lock reasons ----
         ["Finish the basics first."] = "Schließ zuerst die Grundlagen ab.",
 
-        // ---- Graphics: g-top ----
-        ["How a GPU draws"] = "Wie eine GPU zeichnet",
-        ["A screen is a grid of pixels. This one is 8 pixels wide and 8 tall, 64 in all. A GPU, a graphics chip, draws a picture by deciding for every single pixel whether it lights up."] =
-            "Ein Bildschirm ist ein Raster aus Pixeln. Dieser ist 8 Pixel breit und 8 hoch, 64 insgesamt. Eine GPU, ein Grafikchip, zeichnet ein Bild, indem sie für jedes einzelne Pixel entscheidet, ob es leuchtet.",
-        ["It does that with a small circuit called a shader. The same shader runs once for every pixel, and its inputs say which pixel it's working on: X counts columns from 0 on the left to 7 on the right, Y counts rows from 0 at the top to 7 at the bottom."] =
-            "Das macht sie mit einer kleinen Schaltung, dem Shader. Derselbe Shader läuft einmal für jedes Pixel, und seine Eingänge sagen ihm, um welches Pixel es gerade geht: X zählt die Spalten von 0 links bis 7 rechts, Y die Zeilen von 0 oben bis 7 unten.",
-        ["X and Y are 3-bit numbers, so each arrives on three wires: X0 is worth 1, X1 is worth 2 and X2 is worth 4. The pixel at X = 5, Y = 2 gets X2 X1 X0 = 1 0 1 and Y2 Y1 Y0 = 0 1 0."] =
-            "X und Y sind 3-Bit-Zahlen, jede kommt also über drei Leitungen: X0 zählt 1, X1 zählt 2 und X2 zählt 4. Das Pixel bei X = 5, Y = 2 bekommt X2 X1 X0 = 1 0 1 und Y2 Y1 Y0 = 0 1 0.",
-        ["Whatever the shader puts on ON lights that pixel. Run the tests and your picture builds up pixel by pixel, next to the target."] =
-            "Was der Shader auf ON legt, lässt das Pixel leuchten. Starte die Tests, und dein Bild baut sich Pixel für Pixel neben dem Zielbild auf.",
-        ["Y2 is 1 on the bottom four rows (Y is 4 to 7) and 0 on the top four."] =
-            "Y2 ist in den unteren vier Zeilen 1 (Y ist 4 bis 7) und in den oberen vier 0.",
-        ["Flip the inputs on the board by hand and watch the screen: the outlined pixel is the one those inputs stand for."] =
-            "Schalte die Eingänge auf dem Board von Hand um und schau auf den Bildschirm: Das umrandete Pixel ist das, für das diese Eingänge stehen.",
-        ["One part is enough."] = "Ein Bauteil reicht.",
-        ["Which pixels have X2 = 1?"] = "Welche Pixel haben X2 = 1?",
-        ["The left half"] = "Die linke Hälfte",
-        ["The right half"] = "Die rechte Hälfte",
-        ["Every other column"] = "Jede zweite Spalte",
-        ["X2 is worth 4, so it's 1 for X = 4, 5, 6 and 7: the right half."] =
-            "X2 zählt 4, ist also 1 für X = 4, 5, 6 und 7: die rechte Hälfte.",
-        ["How many times does the shader run to draw one picture?"] = "Wie oft läuft der Shader, um ein Bild zu zeichnen?",
-        ["Once"] = "Einmal",
-        ["8 times"] = "8-mal",
-        ["64 times"] = "64-mal",
-        ["Once for every pixel, and the screen has 8 × 8 = 64."] = "Einmal für jedes Pixel, und der Bildschirm hat 8 × 8 = 64.",
 
         // ---- g-corner ----
-        ["Combining X and Y"] = "X und Y kombinieren",
-        ["One bit of X picks out a band of columns, and one bit of Y a band of rows. Combine them with gates and you can pick out a region."] =
-            "Ein Bit von X wählt einen Streifen aus Spalten aus, ein Bit von Y einen Streifen aus Zeilen. Kombinierst du sie mit Gattern, kannst du eine Fläche auswählen.",
-        ["AND keeps only the pixels where both bands cross. OR lights every pixel in either band."] =
-            "AND behält nur die Pixel, wo sich beide Streifen kreuzen. OR lässt jedes Pixel in einem der beiden Streifen leuchten.",
-        ["The top-left square is where X is less than 4 and Y is less than 4, so X2 is 0 and Y2 is 0."] =
-            "Das Quadrat oben links ist dort, wo X kleiner als 4 und Y kleiner als 4 ist, also X2 = 0 und Y2 = 0.",
-        ["\"X2 is 0 and Y2 is 0\" is the same as \"neither X2 nor Y2 is 1\"."] =
-            "„X2 ist 0 und Y2 ist 0“ ist dasselbe wie „weder X2 noch Y2 ist 1“.",
-        ["You've built a gate for exactly that."] = "Genau dafür hast du ein Gatter gebaut.",
-        ["Which pixels does X2 OR Y2 light?"] = "Welche Pixel lässt X2 OR Y2 leuchten?",
-        ["Only the bottom-right square"] = "Nur das Quadrat unten rechts",
-        ["Everything except the top-left square"] = "Alles außer dem Quadrat oben links",
-        ["Only the top-left square"] = "Nur das Quadrat oben links",
-        ["OR lights a pixel when either bit is 1. Only where both are 0, in the top-left square, does it stay dark."] =
-            "OR lässt ein Pixel leuchten, wenn eines der Bits 1 ist. Nur wo beide 0 sind, im Quadrat oben links, bleibt es dunkel.",
-        ["Is the pixel at X = 2, Y = 6 inside the top-left square?"] = "Liegt das Pixel bei X = 2, Y = 6 im Quadrat oben links?",
         ["Yes"] = "Ja",
         ["No"] = "Nein",
-        ["Y = 6 is 4 or more, so the pixel is in the bottom half."] = "Y = 6 ist 4 oder mehr, das Pixel liegt also in der unteren Hälfte.",
 
         // ---- g-quads ----
-        ["Patterns from bits"] = "Muster aus Bits",
-        ["XOR is 1 when its inputs differ. On a screen that draws a checkerboard: X2 XOR Y2 lights the quarters where left-or-right and top-or-bottom disagree."] =
-            "XOR ist 1, wenn sich seine Eingänge unterscheiden. Auf einem Bildschirm ergibt das ein Schachbrett: X2 XOR Y2 lässt die Viertel leuchten, in denen links/rechts und oben/unten nicht zusammenpassen.",
-        ["The bit you pick sets the size of the squares. X2 changes every 4 pixels, X1 every 2 and X0 on every pixel."] =
-            "Welches Bit du nimmst, bestimmt die Größe der Felder. X2 wechselt alle 4 Pixel, X1 alle 2 und X0 bei jedem Pixel.",
-        ["One gate does it."] = "Ein Gatter reicht.",
-        ["Compare your screen with the target after a run: wrong pixels get a red outline."] =
-            "Vergleiche deinen Bildschirm nach einem Durchlauf mit dem Zielbild: Falsche Pixel bekommen einen roten Rahmen.",
-        ["How often does X1 change, going from left to right?"] = "Wie oft wechselt X1 von links nach rechts?",
-        ["Every pixel"] = "Bei jedem Pixel",
-        ["Every 2 pixels"] = "Alle 2 Pixel",
-        ["Every 4 pixels"] = "Alle 4 Pixel",
-        ["X1 is worth 2, so across the screen it goes 0 0 1 1 0 0 1 1."] = "X1 zählt 2, über den Bildschirm geht es also 0 0 1 1 0 0 1 1.",
-        ["Which shader draws a checkerboard of single pixels?"] = "Welcher Shader zeichnet ein Schachbrett aus einzelnen Pixeln?",
-        ["X0 and Y0 change on every pixel, so their XOR does too."] = "X0 und Y0 wechseln bei jedem Pixel, also auch ihr XOR.",
 
         // ---- g-color ----
-        ["Red, green and blue"] = "Rot, Grün und Blau",
-        ["Every pixel on a real screen is three tiny lights: red, green and blue. Mixing them makes every other colour."] =
-            "Jedes Pixel auf einem echten Bildschirm besteht aus drei winzigen Lichtern: Rot, Grün und Blau. Gemischt ergeben sie alle anderen Farben.",
-        ["This shader has three outputs, R, G and B, one for each light. Here each light is simply on or off, which gives 8 colours: black, red, green, blue, their mixes and white."] =
-            "Dieser Shader hat drei Ausgänge, R, G und B, einen für jedes Licht. Hier ist jedes Licht einfach an oder aus, das ergibt 8 Farben: Schwarz, Rot, Grün, Blau, ihre Mischungen und Weiß.",
-        ["Red and green make yellow, red and blue make magenta, green and blue make cyan, and all three make white."] =
-            "Rot und Grün ergeben Gelb, Rot und Blau Magenta, Grün und Blau Cyan, und alle drei zusammen Weiß.",
-        ["Each output is its own little shader. Wire them up one at a time and watch the picture change."] =
-            "Jeder Ausgang ist ein eigener kleiner Shader. Verdrahte sie nacheinander und sieh zu, wie sich das Bild verändert.",
-        ["You've built all three in this chapter already."] = "Alle drei hast du in diesem Kapitel schon gebaut.",
-        ["R = 1, G = 1 and B = 0. What colour is the pixel?"] = "R = 1, G = 1 und B = 0. Welche Farbe hat das Pixel?",
-        ["Yellow"] = "Gelb",
-        ["White"] = "Weiß",
-        ["Magenta"] = "Magenta",
-        ["Red"] = "Rot",
-        ["Green"] = "Grün",
-        ["Red and green light together look yellow."] = "Rotes und grünes Licht zusammen sehen gelb aus.",
-        ["What colour does the top-right quarter get in this lesson?"] = "Welche Farbe bekommt das obere rechte Viertel in dieser Lektion?",
-        ["It's in the top half (R) and the right half (G), but not in the corner square (B). Red and green make yellow."] =
-            "Es liegt in der oberen Hälfte (R) und in der rechten Hälfte (G), aber nicht im Eckquadrat (B). Rot und Grün ergeben Gelb.",
 
         // ---- checker (splash screen) ----
-        ["Your first real picture"] = "Dein erstes echtes Bild",
-        ["Lumen Games is building a game console and needs a graphics chip. Before they hire anyone, they ask for a test piece: the boot screen, a checkerboard of 2×2 squares."] =
-            "Lumen Games baut eine Spielkonsole und braucht einen Grafikchip. Bevor sie jemanden einstellen, wollen sie ein Probestück: den Startbildschirm, ein Schachbrett aus 2×2-Feldern.",
-        ["It's the quarters pattern again, only smaller. Pick the bits that change every 2 pixels."] =
-            "Das ist wieder das Viertel-Muster, nur kleiner. Nimm die Bits, die alle 2 Pixel wechseln.",
-        ["Finish it and your shader becomes a part, CHECKER. Lumen Games will send you more graphics work once you're a senior engineer."] =
-            "Schaffst du es, wird dein Shader zum Bauteil CHECKER. Lumen Games schickt dir weitere Grafikaufträge, sobald du Senior-Ingenieur bist.",
-        ["X1 and Y1 change every 2 pixels."] = "X1 und Y1 wechseln alle 2 Pixel.",
-        ["One gate, just like the quarters."] = "Ein Gatter, genau wie bei den Vierteln.",
-        ["Which bits make 2×2 squares?"] = "Welche Bits ergeben 2×2-Felder?",
-        ["X0 and Y0"] = "X0 und Y0",
-        ["X1 and Y1"] = "X1 und Y1",
-        ["X2 and Y2"] = "X2 und Y2",
-        ["Bit 1 is worth 2, so it flips every 2 pixels."] = "Bit 1 zählt 2, wechselt also alle 2 Pixel.",
-        ["Is the pixel at X = 2, Y = 0 lit in the target?"] = "Leuchtet das Pixel bei X = 2, Y = 0 im Zielbild?",
-        ["X = 2 has X1 = 1 and Y = 0 has Y1 = 0. They differ, so XOR gives 1."] =
-            "X = 2 hat X1 = 1 und Y = 0 hat Y1 = 0. Sie unterscheiden sich, also ergibt XOR 1.",
         ["This is the last lesson of the basics. Finish it and the contract board opens: real clients who pay up front."] =
             "Das ist die letzte Lektion der Grundlagen. Schaffst du sie, öffnet sich die Auftragstafel: echte Kunden, die im Voraus zahlen.",
+
+        // ---------- ByteIO lesson guides ----------
+        ["The moment of a press"] = "Der Moment eines Drucks",
+        ["A button wired to an input reads 1 for as long as a finger holds it down, which can be dozens of ticks. Most of the time the computer only cares about the moment it went down: one press, one action."] =
+            "Ein Taster an einem Eingang liest 1, solange ein Finger ihn hält, und das können Dutzende Takte sein. Meist interessiert den Computer nur der Moment, in dem er gedrückt wurde: ein Druck, eine Aktion.",
+        ["That moment is a rising edge: the input is 1 now and was 0 on the tick before. Remember the last tick's value in a REG and compare."] =
+            "Dieser Moment ist eine steigende Flanke: Der Eingang ist jetzt 1 und war im Takt davor 0. Merk dir den Wert des letzten Takts in einem REG und vergleiche.",
+        ["Finish this lesson and the circuit becomes a part, EDGE, for every job that reacts to a press."] =
+            "Schließ diese Lektion ab, und die Schaltung wird zum Bauteil EDGE, für jeden Auftrag, der auf einen Tastendruck reagiert.",
+        ["A REG fed from IN shows on Q what IN was on the last tick."] =
+            "Ein REG, das von IN gespeist wird, zeigt auf Q, was IN im letzten Takt war.",
+        ["\"1 now and 0 before\" is one AND and one NOT."] = "„Jetzt 1 und vorher 0“ ist ein AND und ein NOT.",
+        ["Step the clock by hand and watch RISE flash for a single tick."] =
+            "Schalte den Takt von Hand weiter und sieh zu, wie RISE für einen einzigen Takt aufblitzt.",
+        ["IN reads 0, 1, 1, 1 on four ticks. How many times is RISE 1?"] = "IN liest in vier Takten 0, 1, 1, 1. Wie oft ist RISE 1?",
+        ["Once"] = "Einmal",
+        ["Three times"] = "Dreimal",
+        ["Never"] = "Nie",
+        ["Only on the tick IN changes from 0 to 1. Holding it doesn't count again."] =
+            "Nur in dem Takt, in dem IN von 0 auf 1 wechselt. Halten zählt nicht noch einmal.",
+        ["None"] = "Keiner",
+        ["What does the REG need to remember?"] = "Was muss sich das REG merken?",
+        ["Comparing now with one tick ago is all an edge needs."] =
+            "Mehr als den Vergleich von jetzt mit vor einem Takt braucht eine Flanke nicht.",
+        ["How long IN has been 1"] = "Wie lange IN schon 1 ist",
+        ["What IN was on the last tick"] = "Was IN im letzten Takt war",
+        ["How many presses there were"] = "Wie viele Drücke es gab",
+        ["Contacts that bounce"] = "Kontakte, die prellen",
+        ["Inside a button, two bits of metal touch. They don't touch cleanly: for a moment they bounce, and the input reads 1, 0, 1, 0 before it settles. A computer fast enough to see that would count one press as several."] =
+            "In einem Taster berühren sich zwei Metallstücke. Das passiert nicht sauber: Einen Moment lang prellen sie, und der Eingang liest 1, 0, 1, 0, bevor er sich beruhigt. Ein Computer, der schnell genug ist, das zu sehen, würde einen Druck mehrfach zählen.",
+        ["A debouncer waits until the input has stopped changing. Here that means two ticks in a row with the same value. Only then does OUT follow it. A single flicker never reaches OUT."] =
+            "Ein Entpreller wartet, bis sich der Eingang nicht mehr ändert. Hier heißt das: zwei Takte hintereinander mit demselben Wert. Erst dann folgt OUT. Ein einzelnes Flackern erreicht OUT nie.",
+        ["Real debouncers wait a few milliseconds, which is many thousands of ticks, but the idea is exactly the same."] =
+            "Echte Entpreller warten ein paar Millisekunden, also viele Tausend Takte, aber die Idee ist genau dieselbe.",
+        ["You need two memories: what IN was on the last tick, and OUT itself."] =
+            "Du brauchst zwei Speicher: was IN im letzten Takt war, und OUT selbst.",
+        ["IN agrees with its last value when XNOR of the two is 1."] =
+            "IN stimmt mit seinem letzten Wert überein, wenn das XNOR der beiden 1 ist.",
+        ["HOLD stores D only on ticks where LOAD is 1. That's what OUT needs."] =
+            "HOLD speichert D nur in Takten, in denen LOAD 1 ist. Genau das braucht OUT.",
+        ["OUT is 0. IN reads 1, then 0, then 1. Does OUT change?"] = "OUT ist 0. IN liest 1, dann 0, dann 1. Ändert sich OUT?",
+        ["IN never reads the same on two ticks in a row, so it's still bouncing."] =
+            "IN hat nie in zwei Takten hintereinander denselben Wert, es prellt also noch.",
+        ["Yes, to 1"] = "Ja, auf 1",
+        ["No, it stays 0"] = "Nein, es bleibt 0",
+        ["IN reads 1 on two ticks in a row. When does OUT show 1?"] = "IN liest in zwei Takten hintereinander 1. Wann zeigt OUT 1?",
+        ["OUT is stored in memory, so it shows the new value from the next tick."] =
+            "OUT liegt im Speicher, also zeigt es den neuen Wert ab dem nächsten Takt.",
+        ["On the second of those ticks"] = "Im zweiten dieser Takte",
+        ["On the tick after"] = "Im Takt danach",
+        ["Two ticks after"] = "Zwei Takte danach",
+        ["From keys to a number"] = "Von Tasten zu einer Zahl",
+        ["Four keys could each get their own wire into the processor, but a keyboard has a hundred keys. Instead an encoder turns \"which key\" into a number: four keys fit in two bits."] =
+            "Vier Tasten könnten je eine eigene Leitung zum Prozessor bekommen, aber eine Tastatur hat hundert Tasten. Stattdessen macht ein Codierer aus „welche Taste“ eine Zahl: Vier Tasten passen in zwei Bits.",
+        ["When two keys are down at once, something has to win. A priority encoder lets the highest-numbered key win."] =
+            "Wenn zwei Tasten gleichzeitig gedrückt sind, muss eine gewinnen. Ein Prioritätscodierer lässt die Taste mit der höchsten Nummer gewinnen.",
+        ["ANY tells the computer whether to look at the number at all: with no key down, C1 C0 is 0, just as it is for K0."] =
+            "ANY sagt dem Computer, ob er die Zahl überhaupt beachten soll: Ist keine Taste gedrückt, ist C1 C0 gleich 0, genau wie bei K0.",
+        ["C1 is 1 for keys 2 and 3."] = "C1 ist 1 für die Tasten 2 und 3.",
+        ["C0 is 1 for key 3, and for key 1 only when key 2 isn't down."] =
+            "C0 ist 1 für Taste 3, und für Taste 1 nur, wenn Taste 2 nicht gedrückt ist.",
+        ["ANY is an OR of all four keys."] = "ANY ist ein OR aller vier Tasten.",
+        ["K1 and K2 are both down. What is C1 C0?"] = "K1 und K2 sind beide gedrückt. Was ist C1 C0?",
+        ["Key 2 is the higher one, and 2 is 10 in binary."] = "Taste 2 ist die höhere, und 2 ist 10 im Binärsystem.",
+        ["Why does the encoder need ANY?"] = "Wozu braucht der Codierer ANY?",
+        ["Both give C1 C0 = 00, so ANY is the only way to tell them apart."] =
+            "Beide ergeben C1 C0 = 00, also kann man sie nur mit ANY unterscheiden.",
+        ["To tell key 0 from no key at all"] = "Um Taste 0 von gar keiner Taste zu unterscheiden",
+        ["To count the keys"] = "Um die Tasten zu zählen",
+        ["To speed it up"] = "Damit er schneller wird",
+        ["Scanning a keyboard"] = "Eine Tastatur abtasten",
+        ["Eight keys would need eight wires. A keyboard matrix needs only six: the keys sit where 4 row wires cross 2 column wires, and a key joins its row and column when it's down."] =
+            "Acht Tasten bräuchten acht Leitungen. Eine Tastenmatrix braucht nur sechs: Die Tasten sitzen dort, wo sich 4 Zeilenleitungen und 2 Spaltenleitungen kreuzen, und eine gedrückte Taste verbindet ihre Zeile mit ihrer Spalte.",
+        ["To find out which key is down, power one row at a time and see which column lights up. A key that shows up on COL1 while ROW2 is powered must be the key in row 2, column 1."] =
+            "Um herauszufinden, welche Taste gedrückt ist, versorg eine Zeile nach der anderen mit Strom und schau, welche Spalte aufleuchtet. Eine Taste, die auf COL1 erscheint, während ROW2 versorgt wird, muss die Taste in Zeile 2, Spalte 1 sein.",
+        ["This is called scanning, and every keyboard does it many times a second. A counter picks the row, a decoder turns the row number into one powered row wire."] =
+            "Das nennt man Abtasten (Scanning), und jede Tastatur macht das viele Male pro Sekunde. Ein Zähler wählt die Zeile, ein Decoder macht aus der Zeilennummer eine versorgte Zeilenleitung.",
+        ["The test only feeds a column a 1 while the row of a pressed key is powered, just as a real keyboard would."] =
+            "Der Test legt nur dann eine 1 auf eine Spalte, wenn die Zeile einer gedrückten Taste versorgt wird, genau wie eine echte Tastatur.",
+        ["COUNT2 with EN tied to HIGH counts 0, 1, 2, 3 and round again on its own."] =
+            "COUNT2 mit EN an HIGH zählt von allein 0, 1, 2, 3 und wieder von vorn.",
+        ["ROW2 is 1 when the count is 2: Q1 AND NOT Q0."] = "ROW2 ist 1, wenn der Zählerstand 2 ist: Q1 AND NOT Q0.",
+        ["K2 K1 is simply the count. K0 is COL1."] = "K2 K1 ist einfach der Zählerstand. K0 ist COL1.",
+        ["ROW3 is powered and COL0 lights up. Which key is down?"] =
+            "ROW3 wird versorgt und COL0 leuchtet auf. Welche Taste ist gedrückt?",
+        ["Row 3, column 0: 3 × 2 + 0 = 6."] = "Zeile 3, Spalte 0: 3 × 2 + 0 = 6.",
+        ["Key 3"] = "Taste 3",
+        ["Key 6"] = "Taste 6",
+        ["Key 7"] = "Taste 7",
+        ["How many wires does a 16 × 8 matrix need for 128 keys?"] = "Wie viele Leitungen braucht eine 16 × 8-Matrix für 128 Tasten?",
+        ["16 rows plus 8 columns. That's why keyboards scan."] = "16 Zeilen plus 8 Spalten. Deshalb tasten Tastaturen ab.",
+        ["Dimming by blinking"] = "Dimmen durch Blinken",
+        ["A digital output is either on or off. To dim an LED, switch it on and off faster than the eye can follow: on for half the time looks half as bright."] =
+            "Ein digitaler Ausgang ist entweder an oder aus. Um eine LED zu dimmen, schalte sie schneller ein und aus, als das Auge folgen kann: Die Hälfte der Zeit an wirkt halb so hell.",
+        ["This is pulse-width modulation, PWM. A counter runs round and round, and the LED is on while the count is below the brightness level."] =
+            "Das ist Pulsweitenmodulation, PWM. Ein Zähler läuft immer wieder rund, und die LED ist an, solange der Zählerstand unter der Helligkeitsstufe liegt.",
+        ["The same trick drives motors, speakers and the backlight of the screen you're reading."] =
+            "Derselbe Trick treibt Motoren, Lautsprecher und die Hintergrundbeleuchtung des Bildschirms an, auf dem du das hier liest.",
+        ["COUNT2 with EN tied to HIGH gives the count."] = "COUNT2 mit EN an HIGH liefert den Zählerstand.",
+        ["Count < L when L1 is 1 and the count's high bit is 0, or when the high bits are equal, L0 is 1 and the count's low bit is 0."] =
+            "Zählerstand < L gilt, wenn L1 1 ist und das hohe Bit des Zählers 0, oder wenn die hohen Bits gleich sind, L0 1 ist und das niedrige Bit des Zählers 0.",
+        ["The brightness is 2. On how many of every 4 ticks is the LED on?"] =
+            "Die Helligkeit ist 2. In wie vielen von je 4 Takten ist die LED an?",
+        ["Counts 0 and 1 are below 2."] = "Die Zählerstände 0 und 1 liegen unter 2.",
+        ["Why does brightness 3 never light the LED on every tick?"] = "Warum leuchtet die LED bei Helligkeit 3 nie in jedem Takt?",
+        ["With 2 bits, full brightness would need a level of 4."] = "Mit 2 Bits bräuchte volle Helligkeit die Stufe 4.",
+        ["The count can be 3, and 3 is not less than 3"] = "Der Zähler kann 3 sein, und 3 ist nicht kleiner als 3",
+        ["The counter skips 3"] = "Der Zähler überspringt die 3",
+        ["LEDs need a rest"] = "LEDs brauchen eine Pause",
+        ["Seven bars make a digit"] = "Sieben Balken ergeben eine Ziffer",
+        ["The digits on clocks, ovens and pumps are built from seven bars, named A to G: A along the top, then clockwise B, C, D, E and F, and G across the middle."] =
+            "Die Ziffern auf Uhren, Backöfen und Zapfsäulen bestehen aus sieben Balken namens A bis G: A oben, dann im Uhrzeigersinn B, C, D, E und F, und G quer durch die Mitte.",
+        ["A decoder takes a 4-bit number and lights the right bars. 8 lights all seven, 1 only B and C. Past 9 come the hex digits A, b, C, d, E and F."] =
+            "Ein Decoder nimmt eine 4-Bit-Zahl und lässt die richtigen Balken leuchten. Die 8 lässt alle sieben leuchten, die 1 nur B und C. Nach der 9 kommen die Hex-Ziffern A, b, C, d, E und F.",
+        ["Each segment is its own truth table over D0 to D3. Look at the lesson's table one column at a time."] =
+            "Jedes Segment ist eine eigene Wahrheitstabelle über D0 bis D3. Schau dir die Tabelle der Lektion Spalte für Spalte an.",
+        ["Build one segment at a time and check its column in the table."] =
+            "Bau ein Segment nach dem anderen und prüfe jeweils seine Spalte in der Tabelle.",
+        ["A MUX on D3 splits a segment into two smaller tables for D2 D1 D0, and so on down."] =
+            "Ein MUX an D3 teilt ein Segment in zwei kleinere Tabellen für D2 D1 D0, und so weiter nach unten.",
+        ["Segments that are on for most digits are easier to build as \"NOT one of the few where it's off\"."] =
+            "Segmente, die bei den meisten Ziffern an sind, baust du leichter als „NICHT eine der wenigen, bei denen es aus ist“.",
+        ["Which segments light up for 1?"] = "Welche Segmente leuchten bei der 1?",
+        ["1 is drawn with the two bars on the right."] = "Die 1 wird mit den beiden Balken rechts gezeichnet.",
+        ["B and C"] = "B und C",
+        ["E and F"] = "E und F",
+        ["A and D"] = "A und D",
+        ["Which digit lights all segments except G?"] = "Welche Ziffer lässt alle Segmente außer G leuchten?",
+        ["0 is a ring: every bar except the middle one."] = "Die 0 ist ein Ring: jeder Balken außer dem mittleren.",
+        ["Taking turns"] = "Abwechseln",
+        ["A display with four digits would need 28 segment wires. Instead the digits share one set: the controller switches on one digit at a time and puts that digit's segments on the shared wires."] =
+            "Eine Anzeige mit vier Ziffern bräuchte 28 Segmentleitungen. Stattdessen teilen sich die Ziffern einen Satz: Die Steuerung schaltet immer nur eine Ziffer ein und legt deren Segmente auf die gemeinsamen Leitungen.",
+        ["It switches so fast that every digit looks lit all the time. This is called multiplexing."] =
+            "Sie schaltet so schnell um, dass jede Ziffer die ganze Zeit zu leuchten scheint. Das nennt man Multiplexen.",
+        ["Here there are two digits. DIG0 and DIG1 switch the digits on, and the segments show X while DIG0 is on and Y while DIG1 is on."] =
+            "Hier gibt es zwei Ziffern. DIG0 und DIG1 schalten die Ziffern ein, und die Segmente zeigen X, solange DIG0 an ist, und Y, solange DIG1 an ist.",
+        ["TOGGLE with T tied to HIGH flips on every tick."] = "TOGGLE mit T an HIGH kippt in jedem Takt.",
+        ["Four MUXes pick X or Y, and your SEG7 draws whichever was picked."] =
+            "Vier MUX wählen X oder Y, und dein SEG7 zeichnet, was gewählt wurde.",
+        ["How many digits are lit at any one moment?"] = "Wie viele Ziffern leuchten in einem bestimmten Moment?",
+        ["Only one, but the switching is too fast to see."] = "Nur eine, aber das Umschalten ist zu schnell, um es zu sehen.",
+        ["Both"] = "Beide",
+        ["A display has 8 digits sharing one set of segments. How long is each digit lit?"] =
+            "Eine Anzeige hat 8 Ziffern, die sich einen Satz Segmente teilen. Wie lange leuchtet jede Ziffer?",
+        ["They take turns, so each gets one slot in eight."] = "Sie wechseln sich ab, also bekommt jede einen von acht Zeitschlitzen.",
+        ["All the time"] = "Die ganze Zeit",
+        ["Half the time"] = "Die Hälfte der Zeit",
+        ["An eighth of the time"] = "Ein Achtel der Zeit",
+        ["Catching a flipped bit"] = "Ein gekipptes Bit erwischen",
+        ["Wires are noisy. Now and then a bit flips on the way. A parity bit adds one extra bit to every message so the receiver can notice."] =
+            "Leitungen rauschen. Ab und zu kippt unterwegs ein Bit. Ein Paritätsbit hängt an jede Nachricht ein zusätzliches Bit an, damit der Empfänger es merkt.",
+        ["With even parity, the sender picks the extra bit so the total number of ones is even. If one bit flips on the way, the count turns odd and the receiver knows something went wrong."] =
+            "Bei gerader Parität wählt der Sender das zusätzliche Bit so, dass die Gesamtzahl der Einsen gerade ist. Kippt unterwegs ein Bit, wird die Anzahl ungerade, und der Empfänger weiß, dass etwas schiefging.",
+        ["XOR of all the bits is 1 exactly when an odd number of them are 1."] =
+            "Das XOR aller Bits ist genau dann 1, wenn eine ungerade Anzahl davon 1 ist.",
+        ["Three XORs are enough."] = "Drei XOR reichen.",
+        ["The data is 1011. What is P?"] = "Die Daten sind 1011. Was ist P?",
+        ["Three ones is odd, so P = 1 makes it four."] = "Drei Einsen sind ungerade, also macht P = 1 daraus vier.",
+        ["Two bits flip on the way. Does parity notice?"] = "Unterwegs kippen zwei Bits. Merkt die Parität das?",
+        ["Two flips keep the count even. Parity only catches an odd number of flips."] =
+            "Zwei gekippte Bits lassen die Anzahl gerade. Parität erkennt nur eine ungerade Anzahl gekippter Bits.",
+        ["Collecting bits"] = "Bits sammeln",
+        ["A serial line sends one bit per tick down a single wire. To use the data, the receiver collects the bits until it has a whole number."] =
+            "Eine serielle Leitung schickt ein Bit pro Takt über eine einzige Leitung. Um die Daten zu nutzen, sammelt der Empfänger die Bits, bis er eine ganze Zahl hat.",
+        ["A shift register does that: a row of REGs, each passing its bit to the next on every tick. The newest bit is in Q0 and the oldest in Q3."] =
+            "Das macht ein Schieberegister: eine Reihe von REGs, die ihr Bit in jedem Takt an das nächste weitergeben. Das neueste Bit steht in Q0, das älteste in Q3.",
+        ["\"Serial in, parallel out\": one wire in, four wires out."] =
+            "„Seriell rein, parallel raus“: eine Leitung rein, vier Leitungen raus.",
+        ["Four REGs in a row: IN into the first, each Q into the next D."] =
+            "Vier REGs in einer Reihe: IN in das erste, jedes Q in das nächste D.",
+        ["IN reads 1, 0, 0, 0 on four ticks. Where is that 1 after the fourth tick?"] =
+            "IN liest in vier Takten 1, 0, 0, 0. Wo ist diese 1 nach dem vierten Takt?",
+        ["It moved up one place every tick: Q0, Q1, Q2, then Q3."] =
+            "Sie ist in jedem Takt eine Stelle weitergerückt: Q0, Q1, Q2, dann Q3.",
+        ["It's gone"] = "Sie ist weg",
+        ["How many ticks does it take to collect 4 bits?"] = "Wie viele Takte dauert es, 4 Bits zu sammeln?",
+        ["One bit arrives per tick."] = "Pro Takt kommt ein Bit an.",
+        ["Sending bits one by one"] = "Bits einzeln senden",
+        ["The sender does the opposite: it loads four bits at once, then pushes them out one per tick."] =
+            "Der Sender macht das Gegenteil: Er lädt vier Bits auf einmal und schiebt sie dann eines pro Takt hinaus.",
+        ["On a LOAD tick each REG takes its D input. On every other tick each REG takes the bit from the REG above it, so the bits move down toward OUT and the lowest bit leaves first."] =
+            "In einem LOAD-Takt übernimmt jedes REG seinen D-Eingang. In jedem anderen Takt übernimmt jedes REG das Bit aus dem REG darüber, also rücken die Bits nach unten zu OUT, und das niedrigste Bit geht zuerst hinaus.",
+        ["The top REG has nothing above it, so a 0 moves in. After four ticks the register is empty."] =
+            "Über dem obersten REG ist nichts, also rückt eine 0 nach. Nach vier Takten ist das Register leer.",
+        ["In front of each REG, a MUX with SEL = LOAD picks between shifting (A) and loading (B)."] =
+            "Vor jedem REG wählt ein MUX mit SEL = LOAD zwischen Schieben (A) und Laden (B).",
+        ["An input with nothing wired to it reads 0."] = "Ein Eingang ohne Leitung liest 0.",
+        ["You load 1100 (D3 to D0). What comes out on the next four ticks?"] =
+            "Du lädst 1100 (D3 bis D0). Was kommt in den nächsten vier Takten heraus?",
+        ["D0 comes out first, then D1, D2 and D3."] = "D0 kommt zuerst heraus, dann D1, D2 und D3.",
+        ["What does OUT show after all four bits are out?"] = "Was zeigt OUT, nachdem alle vier Bits draußen sind?",
+        ["Zeros shifted in behind the data."] = "Hinter den Daten wurden Nullen nachgeschoben.",
+        ["The last bit again"] = "Noch einmal das letzte Bit",
+        ["A UART frame"] = "Ein UART-Rahmen",
+        ["A UART (universal asynchronous receiver-transmitter) is the oldest trick in serial: printers, modems, GPS modules and debug ports all speak it."] =
+            "Ein UART (Universal Asynchronous Receiver-Transmitter) ist der älteste Trick der seriellen Übertragung: Drucker, Modems, GPS-Module und Debug-Anschlüsse sprechen ihn alle.",
+        ["The line rests at 1. To send, the transmitter pulls it to 0 for one tick, the start bit, so the receiver knows data is coming. Then it sends the data bits, lowest first, and finally returns to 1, the stop bit."] =
+            "Die Leitung ruht auf 1. Zum Senden zieht der Sender sie einen Takt lang auf 0, das Startbit, damit der Empfänger weiß, dass Daten kommen. Dann sendet er die Datenbits, das niedrigste zuerst, und kehrt schließlich auf 1 zurück, das Stoppbit.",
+        ["Your PISO4 shifts zeros in behind the data, but the line must rest at 1. Store the data inverted and invert the line back: those zeros then come out as ones."] =
+            "Dein PISO4 schiebt hinter den Daten Nullen nach, aber die Leitung muss auf 1 ruhen. Speichere die Daten invertiert und invertiere die Leitung zurück: Dann kommen diese Nullen als Einsen heraus.",
+        ["A REG remembers SEND, so on the next tick you know to send the start bit."] =
+            "Ein REG merkt sich SEND, damit du im nächsten Takt weißt, dass das Startbit dran ist.",
+        ["The line is 0 for the start bit OR for an inverted data bit that is 1: that's a NOR."] =
+            "Die Leitung ist 0 beim Startbit ODER bei einem invertierten Datenbit, das 1 ist: Das ist ein NOR.",
+        ["PISO4's OUT changes on the tick after LOAD, one tick too early. A REG after it delays it by one."] =
+            "Der OUT des PISO4 ändert sich im Takt nach LOAD, einen Takt zu früh. Ein REG dahinter verzögert ihn um einen Takt.",
+        ["What does the line look like while nothing is being sent?"] = "Wie sieht die Leitung aus, solange nichts gesendet wird?",
+        ["It rests at 1, so a start bit (0) stands out."] = "Sie ruht auf 1, also fällt ein Startbit (0) auf.",
+        ["You send the number 6 (0110). What goes down the line, start to stop?"] =
+            "Du sendest die Zahl 6 (0110). Was geht vom Start bis zum Stopp über die Leitung?",
+        ["Start 0, then D0 = 0, D1 = 1, D2 = 1, D3 = 0, then the stop bit 1."] =
+            "Start 0, dann D0 = 0, D1 = 1, D2 = 1, D3 = 0, dann das Stoppbit 1.",
+        ["Listening on the line"] = "Auf der Leitung lauschen",
+        ["The receiver watches the resting line. When it drops to 0, that's a start bit, and the next four ticks bring the data bits."] =
+            "Der Empfänger beobachtet die ruhende Leitung. Fällt sie auf 0, ist das ein Startbit, und die nächsten vier Takte bringen die Datenbits.",
+        ["While a frame is coming in, the receiver is busy and must not mistake a 0 data bit for a new start bit. A busy flag and a counter keep track."] =
+            "Während ein Rahmen hereinkommt, ist der Empfänger belegt und darf ein Datenbit 0 nicht für ein neues Startbit halten. Ein Belegt-Flag und ein Zähler behalten den Überblick.",
+        ["When the last data bit arrives, copy all four into HOLDs and raise READY so the processor knows a new number is waiting."] =
+            "Wenn das letzte Datenbit ankommt, kopiere alle vier in HOLDs und setze READY, damit der Prozessor weiß, dass eine neue Zahl wartet.",
+        ["busy goes to 1 on a 0 while idle, and back to 0 on the last data bit."] =
+            "busy wird bei einer 0 im Ruhezustand 1 und beim letzten Datenbit wieder 0.",
+        ["COUNT2 with EN = busy counts the data bits: the last one comes when the count is 3."] =
+            "COUNT2 mit EN = busy zählt die Datenbits: Das letzte kommt beim Zählerstand 3.",
+        ["On that tick, your shift register holds the first three bits and RX itself is the fourth."] =
+            "In diesem Takt hält dein Schieberegister die ersten drei Bits, und RX selbst ist das vierte.",
+        ["READY is just the \"last bit\" signal stored in a REG for one tick."] =
+            "READY ist einfach das „letztes Bit“-Signal, einen Takt lang in einem REG gespeichert.",
+        ["The line is idle and reads 0. What is that?"] = "Die Leitung ruht und liest 0. Was ist das?",
+        ["An idle line rests at 1, so a 0 can only start a frame."] =
+            "Eine ruhende Leitung liegt auf 1, also kann eine 0 nur einen Rahmen starten.",
+        ["A data bit"] = "Ein Datenbit",
+        ["A start bit"] = "Ein Startbit",
+        ["The stop bit"] = "Das Stoppbit",
+        ["During a frame, a data bit is 0. Should that start a new frame?"] =
+            "Mitten in einem Rahmen ist ein Datenbit 0. Soll das einen neuen Rahmen starten?",
+        ["That's why the receiver needs to know it's busy."] = "Deshalb muss der Empfänger wissen, dass er belegt ist.",
+        ["Picking a device"] = "Ein Gerät auswählen",
+        ["A processor shares one set of wires with all its devices. It picks the one it means with an address, and each device only listens when its own address comes up."] =
+            "Ein Prozessor teilt sich einen Satz Leitungen mit all seinen Geräten. Er wählt das gemeinte mit einer Adresse aus, und jedes Gerät hört nur zu, wenn seine eigene Adresse dran ist.",
+        ["A decoder turns the address into one wire per device. Each output is 1 for exactly one address, and only while EN says the processor is actually talking."] =
+            "Ein Decoder macht aus der Adresse eine Leitung pro Gerät. Jeder Ausgang ist für genau eine Adresse 1, und nur solange EN sagt, dass der Prozessor tatsächlich spricht.",
+        ["Your DEC2 is the same chip ByteMemory uses to pick a memory cell, so it fits on the same boards."] =
+            "Dein DEC2 ist derselbe Chip, mit dem ByteMemory eine Speicherzelle auswählt, also passt er auf dieselben Platinen.",
+        ["Y2 is A1 AND NOT A0 AND EN."] = "Y2 ist A1 AND NOT A0 AND EN.",
+        ["Two NOTs and a pair of ANDs per output are enough."] = "Zwei NOT und ein Paar AND pro Ausgang reichen.",
+        ["A1 A0 = 11 and EN = 1. Which output is 1?"] = "A1 A0 = 11 und EN = 1. Welcher Ausgang ist 1?",
+        ["11 in binary is 3."] = "11 im Binärsystem ist 3.",
+        ["EN = 0 and A1 A0 = 10. Which outputs are 1?"] = "EN = 0 und A1 A0 = 10. Welche Ausgänge sind 1?",
+        ["Without EN, nobody is being addressed."] = "Ohne EN wird niemand angesprochen.",
+        ["All of them"] = "Alle",
+        ["An output port"] = "Ein Ausgabeport",
+        ["When a processor runs an OUT instruction, it puts a port address on the address wires, the value on the data wires, and raises WR (write) for one tick."] =
+            "Führt ein Prozessor einen OUT-Befehl aus, legt er eine Portadresse auf die Adressleitungen, den Wert auf die Datenleitungen und hebt WR (Schreiben) für einen Takt an.",
+        ["The device at that port stores the value in a latch and keeps showing it, long after the processor has moved on. Every other device ignores the write."] =
+            "Das Gerät an diesem Port speichert den Wert in einem Latch und zeigt ihn weiter an, lange nachdem der Prozessor weitergemacht hat. Alle anderen Geräte ignorieren den Schreibzugriff.",
+        ["This is how your ByteCPU's OUT instruction would light lamps or a digit display."] =
+            "So würde der OUT-Befehl deiner ByteCPU Lampen oder eine Ziffernanzeige leuchten lassen.",
+        ["DEC2 with EN = WR gives a write signal for each port."] = "DEC2 mit EN = WR liefert ein Schreibsignal für jeden Port.",
+        ["Four HOLDs load D0 to D3 when port 2's line is 1."] = "Vier HOLDs laden D0 bis D3, wenn die Leitung von Port 2 1 ist.",
+        ["The processor writes to port 1. What happens to Q?"] = "Der Prozessor schreibt an Port 1. Was passiert mit Q?",
+        ["Port 1 belongs to another device."] = "Port 1 gehört einem anderen Gerät.",
+        ["It takes the new value"] = "Es übernimmt den neuen Wert",
+        ["It keeps its value"] = "Es behält seinen Wert",
+        ["Why does the port need memory?"] = "Warum braucht der Port Speicher?",
+        ["The processor moves on right away, but the lamps must stay lit."] =
+            "Der Prozessor macht sofort weiter, aber die Lampen müssen leuchten bleiben.",
+        ["The data is only on the wires for one tick"] = "Die Daten liegen nur einen Takt lang auf den Leitungen",
+        ["To slow the processor down"] = "Um den Prozessor auszubremsen",
+        ["It doesn't"] = "Gar nicht",
+        ["Polling or interrupts"] = "Polling oder Interrupts",
+        ["A processor can find out about a key press in two ways. Polling: check the keyboard over and over, every few instructions. Easy, but most checks find nothing and waste time."] =
+            "Ein Prozessor kann auf zwei Arten von einem Tastendruck erfahren. Polling: die Tastatur immer wieder abfragen, alle paar Befehle. Einfach, aber die meisten Abfragen finden nichts und verschwenden Zeit.",
+        ["Interrupts: the device raises a request line, and the processor drops what it's doing to serve it. No time is wasted on empty checks."] =
+            "Interrupts: Das Gerät hebt eine Anfrageleitung an, und der Prozessor lässt alles stehen und liegen, um es zu bedienen. Keine Zeit geht für leere Abfragen verloren.",
+        ["A request can be a short pulse, gone before the processor looks. So an interrupt flag catches the rising edge of REQ and holds it until the processor says ACK: \"seen it\"."] =
+            "Eine Anfrage kann ein kurzer Impuls sein, der schon vorbei ist, bevor der Prozessor hinschaut. Darum fängt ein Interrupt-Flag die steigende Flanke von REQ und hält sie, bis der Prozessor ACK sagt: „Gesehen.“",
+        ["Your EDGE part spots the rising edge."] = "Dein EDGE-Bauteil erkennt die steigende Flanke.",
+        ["The flag is a REG: next = edge OR (flag AND NOT ACK)."] = "Das Flag ist ein REG: nächster Wert = Flanke OR (Flag AND NOT ACK).",
+        ["Putting the edge first in the OR makes a new request beat ACK."] =
+            "Steht die Flanke im OR, gewinnt eine neue Anfrage gegen ACK.",
+        ["A processor checks a button 1000 times a second, and it's pressed once a minute. Which approach wastes more time?"] =
+            "Ein Prozessor prüft einen Taster 1000-mal pro Sekunde, und er wird einmal pro Minute gedrückt. Welcher Ansatz verschwendet mehr Zeit?",
+        ["Almost every one of those checks finds nothing."] = "Fast jede dieser Abfragen findet nichts.",
+        ["REQ pulses for one tick while the processor is busy. Is the request lost?"] =
+            "REQ pulst einen Takt lang, während der Prozessor beschäftigt ist. Geht die Anfrage verloren?",
+        ["That's the whole point of the flag."] = "Genau dafür ist das Flag da.",
+        ["No, the flag holds it"] = "Nein, das Flag hält sie fest",
+        ["Who goes first?"] = "Wer ist zuerst dran?",
+        ["A computer has many devices but its processor has one interrupt line. An interrupt controller collects all the requests, decides which one to serve first, and tells the processor which device it was: the vector."] =
+            "Ein Computer hat viele Geräte, aber sein Prozessor nur eine Interrupt-Leitung. Ein Interrupt-Controller sammelt alle Anfragen, entscheidet, welche zuerst bedient wird, und sagt dem Prozessor, welches Gerät es war: den Vektor.",
+        ["Masks let the processor ignore a device for a while, for example during a task that mustn't be interrupted. A masked flag stays set and counts again once its mask is back."] =
+            "Mit Masken kann der Prozessor ein Gerät eine Weile ignorieren, etwa während einer Aufgabe, die nicht unterbrochen werden darf. Ein maskiertes Flag bleibt gesetzt und zählt wieder, sobald seine Maske zurück ist.",
+        ["When the processor answers with ACK, only the device it was told about is cleared. The other one keeps waiting its turn."] =
+            "Antwortet der Prozessor mit ACK, wird nur das Gerät gelöscht, das ihm gemeldet wurde. Das andere wartet weiter, bis es dran ist.",
+        ["Two IRQ parts hold the flags."] = "Zwei IRQ-Bauteile halten die Flags.",
+        ["A flag counts when it's set AND its mask is 1."] = "Ein Flag zählt, wenn es gesetzt ist AND seine Maske 1 ist.",
+        ["VEC is 1 when device 1 counts and device 0 doesn't."] = "VEC ist 1, wenn Gerät 1 zählt und Gerät 0 nicht.",
+        ["Each IRQ's ACK is the processor's ACK AND \"VEC points at me\". A loop through an IRQ's memory is fine."] =
+            "Das ACK jedes IRQ ist das ACK des Prozessors AND „VEC zeigt auf mich“. Eine Schleife durch den Speicher eines IRQ ist erlaubt.",
+        ["Both devices request and both masks are 1. What is VEC?"] = "Beide Geräte fragen an, und beide Masken sind 1. Was ist VEC?",
+        ["Device 0 goes first."] = "Gerät 0 ist zuerst dran.",
+        ["Device 1's flag is set, but M1 is 0. What is INT?"] = "Das Flag von Gerät 1 ist gesetzt, aber M1 ist 0. Was ist INT?",
+        ["A masked flag doesn't count until its mask is 1 again."] = "Ein maskiertes Flag zählt nicht, bis seine Maske wieder 1 ist.",
     };
 }

@@ -97,12 +97,7 @@ static partial class De_
         ["Achievements"] = "Erfolge",
         ["Milestones for your progress and for clever or frugal builds, a few of them secret. See them all from the main menu."] =
             "Meilensteine für deinen Fortschritt und für clevere oder sparsame Bauten, ein paar davon geheim. Alle findest du im Hauptmenü.",
-        ["Shaders"] = "Shader",
-        ["In the Graphics chapter and on shader jobs your circuit runs once for every pixel of an 8×8 screen, given that pixel's X and Y. That is exactly what a GPU does, millions of times per frame."] =
-            "Im Kapitel „Grafik“ und bei Shader-Aufträgen läuft deine Schaltung einmal für jedes Pixel eines 8×8-Bildschirms und bekommt dessen X und Y. Genau das macht eine GPU, millionenfach pro Frame.",
         ["Contracts"] = "Aufträge",
-        ["Once the tutorial is done, clients post jobs on the contract board: fridges, coffee machines, lifts, game consoles. Delivered contracts pay credits, and credits raise your rank so bigger clients will hire you."] =
-            "Nach dem Tutorial stellen Kunden Aufträge auf die Auftragstafel: Kühlschränke, Kaffeemaschinen, Aufzüge, Spielkonsolen. Abgelieferte Aufträge bringen Credits, und Credits heben deinen Rang, damit dich größere Kunden engagieren.",
         ["Press F1 at any time to see every mouse and keyboard control."] = "Drück jederzeit F1, um die gesamte Maus- und Tastatursteuerung zu sehen.",
 
         // ---------- new chip ----------
@@ -169,7 +164,6 @@ static partial class De_
         ["Profit"] = "Gewinn",
         ["No change"] = "Keine Änderung",
         ["Balance {0} cr"] = "Kontostand {0} cr",
-        ["Your GPU is complete"] = "Deine GPU ist fertig",
         ["Contract delivered"] = "Auftrag abgeliefert",
         ["Credits earned"] = "Verdiente Credits",
         ["Credits gained over your last build"] = "Credits mehr als bei deinem letzten Bau",
@@ -177,8 +171,6 @@ static partial class De_
             "Dein bester Bau für diesen Auftrag brachte {0} cr. Schlag das mit günstigeren Bauteilen, um mehr zu verdienen.",
         ["Promoted to {0}"] = "Befördert zum {0}",
         ["New clients will hire you now. Check the contract board."] = "Jetzt engagieren dich neue Kunden. Schau auf die Auftragstafel.",
-        ["{0} writes: \"It works. Our own chip, rendering our own frame. Welcome to the team.\""] =
-            "{0} schreibt: „Es funktioniert. Unser eigener Chip rendert unser eigenes Frame. Willkommen im Team.“",
         ["{0} signed off on it."] = "{0} hat es abgenommen.",
         ["Back to the contract board"] = "Zurück zur Auftragstafel",
 
@@ -192,8 +184,8 @@ static partial class De_
             "Entwirf eigene Bauteile. Gib einem Chip einen Namen, wähle seine Pins und baue sein Inneres aus deinen Bauteilen. Gespeicherte Chips erscheinen in deiner Bauteilleiste für Aufträge und die Sandbox, zum Preis ihres Innenlebens.",
         ["Chips"] = "Chips",
         ["Tutorial"] = "Tutorial",
-        ["Learn the trade by building the basic chips yourself. Each lesson adds its chip to your parts. Finish all of them and clients start sending you contracts."] =
-            "Lerne das Handwerk, indem du die Grundchips selbst baust. Jede Lektion fügt ihren Chip zu deinen Bauteilen hinzu. Schaffst du alle, schicken dir Kunden Aufträge.",
+        ["Build the chips a computer uses to talk to the world, from a single gate up to serial lines and interrupts. Each lesson adds its chip to your parts. Finish the basics and clients start sending you contracts."] =
+            "Baue die Chips, mit denen ein Computer mit der Welt spricht, von einem einzigen Gatter bis zu seriellen Leitungen und Interrupts. Jede Lektion fügt ihren Chip zu deinen Bauteilen hinzu. Schaffst du die Grundlagen, schicken dir Kunden Aufträge.",
         ["Lessons"] = "Lektionen",
         ["Basics"] = "Grundlagen",
         ["{0} (after the basics)"] = "{0} (nach den Grundlagen)",
@@ -280,5 +272,17 @@ static partial class De_
             "Bündelt vier Leitungen zu einem 4-Bit-Bus: B0 ist das niedrigste Bit (zählt 1), B3 das höchste (zählt 8).",
         ["Always 1. Wire it to an input that should stay on, like a LOAD that stores on every tick. An input with nothing wired to it reads 0."] =
             "Immer 1. Verbinde es mit einem Eingang, der immer an sein soll, etwa einem LOAD, das in jedem Takt speichert. Ein Eingang, an dem nichts hängt, liest 0.",
+
+        // ---------- ByteIO ----------
+        ["Your I/O board is complete"] = "Deine I/O-Platine ist fertig",
+        ["{0} writes: \"It works. Our own kiosk, talking to the world through your chips. Welcome to the team.\""] =
+            "{0} schreibt: „Es funktioniert. Unser eigener Automat, der über deine Chips mit der Welt spricht. Willkommen im Team.“",
+        ["Input and output"] = "Ein- und Ausgabe",
+        ["After the Memory chapter come the I/O chapters: Input (buttons and keyboards), Output (lamps and digit displays), Serial (sending bits down one wire) and Ports and interrupts (how a processor reaches its devices). Most of their boards run on the clock, so check the timing diagram tick by tick."] =
+            "Nach dem Kapitel „Speicher“ kommen die I/O-Kapitel: Eingabe (Taster und Tastaturen), Ausgabe (Lampen und Ziffernanzeigen), Seriell (Bits über eine Leitung schicken) sowie Ports und Interrupts (wie ein Prozessor seine Geräte erreicht). Die meisten ihrer Platinen laufen mit dem Takt, also prüf das Zeitdiagramm Takt für Takt.",
+        ["Once the tutorial is done, clients post jobs on the contract board: fridges, coffee machines, lifts, ticket kiosks. Delivered contracts pay credits, and credits raise your rank so bigger clients will hire you."] =
+            "Nach dem Tutorial stellen Kunden Aufträge auf die Auftragstafel: Kühlschränke, Kaffeemaschinen, Aufzüge, Fahrkartenautomaten. Abgelieferte Aufträge bringen Credits, und Credits heben deinen Rang, damit dich größere Kunden engagieren.",
+        ["Finish these chapters first: {0}."] = "Schließ zuerst diese Kapitel ab: {0}.",
+        ["{0} (after {1})"] = "{0} (nach {1})",
     };
 }

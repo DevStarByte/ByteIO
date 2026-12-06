@@ -10,7 +10,6 @@ static partial class De_
         ["Update"] = "Update",
         ["Lesson {0} of {1}"] = "Lektion {0} von {1}",
         ["Achievement unlocked"] = "Erfolg freigeschaltet",
-        ["Build a graphics chip from a single NAND gate."] = "Baue einen Grafikchip aus einem einzigen NAND-Gatter.",
         ["Restart to update"] = "Neu starten und aktualisieren",
         ["version {0}"] = "Version {0}",
         ["Start the tutorial"] = "Tutorial starten",
@@ -37,5 +36,9 @@ static partial class De_
         ["Delete"] = "Entf",
         ["Language"] = "Sprache",
         ["Text in menus, lessons and contracts"] = "Text in Menüs, Lektionen und Aufträgen",
+
+        // ---------- ByteIO ----------
+        ["Build the I/O chips of a computer from a single NAND gate."] =
+            "Baue die I/O-Chips eines Computers aus einem einzigen NAND-Gatter.",
     };
 }

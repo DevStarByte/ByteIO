@@ -83,6 +83,18 @@ public static class Symbols
             case "HIGH":
                 Block(ctx, b, pen, fill, "1");
                 break;
+            case "DEC2":
+                Block(ctx, b, pen, fill, "DEC");
+                break;
+            case "ENC4":
+                Block(ctx, b, pen, fill, "#");
+                break;
+            case "SEG7":
+                Block(ctx, b, pen, fill, "8");
+                break;
+            case "PAR4":
+                Block(ctx, b, pen, fill, "P");
+                break;
             case "SPLIT4":
                 Fan(ctx, b, pen, split: true);
                 break;
@@ -109,6 +121,14 @@ public static class Symbols
                         "TOGGLE" => "T",
                         "HOLD" => "H",
                         "COUNT2" => "+1",
+                        "EDGE" => "_/",
+                        "DEBOUNCE" => "DB",
+                        "PWM" => "PW",
+                        "SHIFT4" => ">>",
+                        "PISO4" => "<<",
+                        "TX4" => "TX",
+                        "RX4" => "RX",
+                        "IRQ" => "IR",
                         _ => "D",
                     });
                 }

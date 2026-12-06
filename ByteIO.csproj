@@ -9,6 +9,12 @@
     <ApplicationIcon>Assets/Icons/byteio.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <!-- The checks are their own project (Tests/Checks); keep their files out of the game. -->
+  <ItemGroup>
+    <Compile Remove="Tests\**" />
+    <None Remove="Tests\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>

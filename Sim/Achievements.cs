@@ -20,6 +20,10 @@ public static class Achievements
         s => Career.Credits(s) >= Career.Ranks[index].Credits,
         s => (Math.Min(Career.Credits(s), Career.Ranks[index].Credits), Career.Ranks[index].Credits));
 
+    static Achievement Chapter(string id, string title, string chapter, string icon) =>
+        new(id, title, $"Finish the {chapter} chapter.", icon, s => Career.ChapterDone(chapter, s.Completed),
+            s => (Career.Lessons.Count(l => l.Chapter == chapter && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == chapter)));
+
     public static readonly Achievement[] All =
     [
         // Progress
@@ -28,8 +32,10 @@ public static class Achievements
             s => (Career.Lessons.Count(l => l.Chapter == "Basics" && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == "Basics"))),
         new("total-memory", "Elephant", "Finish the Memory chapter.", "clock", s => Career.Lessons.Where(l => l.Chapter == "Memory").All(l => s.Completed.Contains(l.Id)),
             s => (Career.Lessons.Count(l => l.Chapter == "Memory" && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == "Memory"))),
-        new("total-graphics", "Painter", "Finish the Graphics chapter.", "image", s => Career.Lessons.Where(l => l.Chapter == "Graphics").All(l => s.Completed.Contains(l.Id)),
-            s => (Career.Lessons.Count(l => l.Chapter == "Graphics" && s.Completed.Contains(l.Id)), Career.Lessons.Count(l => l.Chapter == "Graphics"))),
+        Chapter("total-input", "Switched on", "Input", "circle-dot"),
+        Chapter("total-output", "Lit up", "Output", "eye"),
+        Chapter("total-serial", "On the wire", "Serial", "route"),
+        Chapter("total-ports", "Interrupted", "Ports and interrupts", "circle-alert"),
         new("bitsy", "Production run", "Finish every job for Bitsy Robotics.", "star", s => Career.Story.Where(l => l.Client == "Bitsy Robotics").All(l => s.Completed.Contains(l.Id)),
             s => (Career.Story.Count(l => l.Client == "Bitsy Robotics" && s.Completed.Contains(l.Id)), Career.Story.Count(l => l.Client == "Bitsy Robotics"))),
         new("payroll", "On the payroll", "Deliver your first contract.", "briefcase", s => Delivered(s) >= 1),
@@ -41,10 +47,10 @@ public static class Achievements
         Rank("rank-senior", 3),
         Rank("rank-architect", 4),
 
-        // The GPU storyline
-        new("pixel-pusher", "Pixel pusher", "Deliver your first shader job.", "image", s => Done(s, "diag")),
-        new("first-frame", "First frame", "Render the full-colour frame for Lumen Games.", "image", s => Done(s, "final")),
-        new("it-moves", "It moves!", "Deliver the animated title for Lumen Games.", "film", s => Done(s, "anim-final")),
+        // The Kestrel Kiosks storyline
+        new("open-for-business", "Open for business", "Deliver your first job for Kestrel Kiosks.", "train-front", s => Done(s, "kk-keypad")),
+        new("receipt", "Receipt printed", "Deliver the receipt printer for Kestrel Kiosks.", "file-text", s => Done(s, "kk-printer")),
+        new("kiosk-shipped", "Kiosk shipped", "Deliver the I/O board for Kestrel Kiosks.", "server", s => Done(s, "kk-board")),
 
         // Skill
         new("under-budget", "Thrifty", "Deliver a contract with parts costing at most a tenth of its fee.", "banknote"),

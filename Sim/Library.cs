@@ -3,25 +3,56 @@ namespace ByteIO.Sim;
 /// <summary>All chip types and the campaign levels.</summary>
 public static class Library
 {
-    static readonly string[] XY = ["X0", "X1", "X2", "Y0", "Y1", "Y2"];
-    /// <summary>Animated shaders: pixel position plus the frame number F (0 to 7).</summary>
-    static readonly string[] XYF = ["X0", "X1", "X2", "Y0", "Y1", "Y2", "F0", "F1", "F2"];
-
-    static int X(bool[] i) => (i[0] ? 1 : 0) | (i[1] ? 2 : 0) | (i[2] ? 4 : 0);
-    static int Y(bool[] i) => (i[3] ? 1 : 0) | (i[4] ? 2 : 0) | (i[5] ? 4 : 0);
     static bool Bit(int v, int b) => ((v >> b) & 1) == 1;
 
     /// <summary>Pin names for a number: Pins("B", 4) is B0, B1, B2, B3 (B0 is the low bit).</summary>
     static string[] Pins(string name, int count) => Enumerable.Range(0, count).Select(b => name + b).ToArray();
 
-    static bool Checker(bool[] i) => i[1] ^ i[4];
-    static bool Diag(bool[] i) => X(i) == Y(i);
-    static bool Frame(bool[] i) => X(i) is 0 or 7 || Y(i) is 0 or 7;
-    static bool Stripes(bool[] i) => Bit(X(i) + Y(i), 1);
-    static int F(bool[] i) => (i[6] ? 1 : 0) | (i[7] ? 2 : 0) | (i[8] ? 4 : 0);
-    static bool Scroll(bool[] i) => X(i) == F(i);
-    static bool March(bool[] i) => Bit((X(i) & 3) + (F(i) & 3), 1);
-    static bool Cursor(bool[] i) => X(i) < 2 && Y(i) >= 6 && !i[6];
+    /// <summary>The low <paramref name="count"/> bits of a number, low bit first.</summary>
+    static bool[] Bools(int v, int count) => Enumerable.Range(0, count).Select(b => Bit(v, b)).ToArray();
+
+    /// <summary>Test patterns for a number that changes over time: one 0/1 string per bit, low bit first.</summary>
+    static string[] Nums(int bits, params int[] values) =>
+        Enumerable.Range(0, bits).Select(b => string.Concat(values.Select(v => Bit(v, b) ? '1' : '0'))).ToArray();
+
+    // ---------- I/O models, shared by the chips and the levels that test them ----------
+
+    static readonly string[] Segments = ["A", "B", "C", "D", "E", "F", "G"];
+    /// <summary>Segments A to G lit for each hex digit 0 to F.</summary>
+    static readonly string[] SegFont =
+        ["1111110", "0110000", "1101101", "1111001", "0110011", "1011011", "1011111", "1110000",
+         "1111111", "1111011", "1110111", "0011111", "1001110", "0111101", "1001111", "1000111"];
+    static bool[] Seg7(int v) => SegFont[v].Select(c => c == '1').ToArray();
+    static bool Parity(int v) => System.Numerics.BitOperations.PopCount((uint)v) % 2 == 1;
+
+    /// <summary>Debouncer: bit 0 is the output, bit 1 what IN was on the last tick.</summary>
+    static int DebounceNext(bool x, int s) => (x == Bit(s, 1) ? (x ? 1 : 0) : s & 1) | (x ? 2 : 0);
+
+    /// <summary>
+    /// UART transmitter, held the way the lesson's circuit holds it: bit 0 is SEND from the last tick, bits 1-4
+    /// the inverted data still to go (next bit lowest), bit 5 the inverted data bit on the line.
+    /// </summary>
+    static bool TxLine(int s) => (s & 1) == 0 && (s & 32) == 0;
+    static int TxNext(bool[] i, int s) =>
+        (i[0] ? 1 : 0) | (i[0] ? (~N(i, 1, 4) & 15) << 1 : (s >> 2 & 7) << 1) | (s >> 1 & 1) << 5;
+
+    /// <summary>
+    /// UART receiver: bits 0-3 the last received data, bit 4 READY, bit 5 busy (inside a frame), bits 6-7 the
+    /// data bits counted so far, bits 8-10 the last three line samples (bit 8 the newest).
+    /// </summary>
+    static int RxNext(bool rx, int s)
+    {
+        bool busy = Bit(s, 5);
+        int count = s >> 6 & 3, shift = s >> 8 & 7;
+        bool done = busy && count == 3;
+        int data = done ? (shift >> 2 & 1) | (shift >> 1 & 1) << 1 | (shift & 1) << 2 | (rx ? 8 : 0) : s & 15;
+        bool busyNext = busy ? !done : !rx;
+        int countNext = busy ? (count + 1) & 3 : count;
+        return data | (done ? 16 : 0) | (busyNext ? 32 : 0) | countNext << 6 | ((shift << 1 | (rx ? 1 : 0)) & 7) << 8;
+    }
+
+    /// <summary>Interrupt flag: bit 0 the flag, bit 1 what REQ was on the last tick. A new request beats ACK.</summary>
+    static int IrqNext(bool req, bool ack, int s) => ((req && !Bit(s, 1)) || (Bit(s, 0) && !ack) ? 1 : 0) | (req ? 2 : 0);
 
     public static readonly Dictionary<string, ChipSpec> Chips = new ChipSpec[]
     {
@@ -48,14 +79,18 @@ public static class Library
                 Inputs = ["IN"], InWidths = [4], Outputs = Pins("B", 4), Eval = i => i, Category = ChipCategory.Routing },
         new() { Name = "JOIN4", Summary = "Joins four wires into a 4-bit bus: B0 is the low bit (worth 1), B3 the high bit (worth 8).", Cost = 0,
                 Inputs = Pins("B", 4), Outputs = ["OUT"], OutWidths = [4], Eval = i => i, Category = ChipCategory.Routing },
-        new() { Name = "CHECKER", Summary = "Shader: ON for every other 2-by-2 square of the 8-by-8 screen, giving a checkerboard.", Cost = 20, Inputs = XY, Outputs = ["ON"], Eval = i => [Checker(i)], Category = ChipCategory.Shader },
-        new() { Name = "DIAG", Summary = "Shader: ON where X equals Y, drawing a diagonal line.", Cost = 20,    Inputs = XY, Outputs = ["ON"], Eval = i => [Diag(i)], Category = ChipCategory.Shader },
-        new() { Name = "FRAME", Summary = "Shader: ON along the outer edge of the screen (X or Y is 0 or 7).", Cost = 20,   Inputs = XY, Outputs = ["ON"], Eval = i => [Frame(i)], Category = ChipCategory.Shader },
-        new() { Name = "STRIPES", Summary = "Shader: diagonal stripes two pixels wide.", Cost = 20, Inputs = XY, Outputs = ["ON"], Eval = i => [Stripes(i)], Category = ChipCategory.Shader },
-        new() { Name = "SCROLL", Summary = "Shader: lights the column X that equals the frame number F, so a line sweeps across over time.", Cost = 20, Inputs = ["X0", "X1", "X2", "F0", "F1", "F2"], Outputs = ["ON"], Category = ChipCategory.Shader,
-                Eval = i => [(i[0] ? 1 : 0) + (i[1] ? 2 : 0) + (i[2] ? 4 : 0) == (i[3] ? 1 : 0) + (i[4] ? 2 : 0) + (i[5] ? 4 : 0)] },
-        new() { Name = "MARCH", Summary = "Shader: stripes that move one step each frame.", Cost = 20, Inputs = ["X0", "X1", "F0", "F1"], Outputs = ["ON"], Category = ChipCategory.Shader,
-                Eval = i => [Bit((i[0] ? 1 : 0) + (i[1] ? 2 : 0) + (i[2] ? 1 : 0) + (i[3] ? 2 : 0), 1)] },
+        // I/O parts without memory.
+        new() { Name = "ENC4", Summary = "Key encoder: C1 C0 is the number of the highest key that is down (K0 to K3), ANY is 1 while any key is down.", Cost = 14,
+                Inputs = Pins("K", 4), Outputs = ["C0", "C1", "ANY"], Category = ChipCategory.Routing,
+                Eval = i => { int c = i[3] ? 3 : i[2] ? 2 : i[1] ? 1 : 0; return [Bit(c, 0), Bit(c, 1), i.Any(b => b)]; } },
+        new() { Name = "SEG7", Summary = "7-segment decoder: lights the segments A to G that draw the hex digit D3 D2 D1 D0 (0 to F).", Cost = 40,
+                Inputs = Pins("D", 4), Outputs = Segments, Category = ChipCategory.Routing, Eval = i => Seg7(N(i, 0, 4)) },
+        new() { Name = "PAR4", Summary = "Parity: P is 1 when an odd number of D0 to D3 are 1, so data plus P always holds an even number of ones.", Cost = 12,
+                Inputs = Pins("D", 4), Outputs = ["P"], Category = ChipCategory.Routing, Eval = i => [Parity(N(i, 0, 4))] },
+        // Same pins and behaviour as ByteMemory's DEC2, so the chips match on a shared board.
+        new() { Name = "DEC2", Summary = "Address decoder: the output Y numbered by A1 A0 is 1, the other three are 0. With EN at 0, all four are 0.", Cost = 20,
+                Inputs = ["A0", "A1", "EN"], Outputs = ["Y0", "Y1", "Y2", "Y3"], Category = ChipCategory.Routing,
+                Eval = i => { int a = N(i, 0, 2); return [i[2] && a == 0, i[2] && a == 1, i[2] && a == 2, i[2] && a == 3]; } },
         // Memory parts: their outputs are what they stored on the previous clock tick.
         new() { Name = "REG", Summary = "Memory: on each clock tick, stores D. Q shows what D was one tick ago.", Cost = 5, Inputs = ["D"], Outputs = ["Q"], Category = ChipCategory.Memory,
                 StateBits = 1, Next = (i, s) => i[0] ? 1 : 0, Eval = _ => [false] },
@@ -65,6 +100,24 @@ public static class Library
                 StateBits = 1, Next = (i, s) => i[1] ? (i[0] ? 1 : 0) : s, Eval = _ => [false] },
         new() { Name = "COUNT2", Summary = "Memory: a 2-bit counter. On each tick where EN is 1, Q1 Q0 counts up by one (0, 1, 2, 3, then back to 0).", Cost = 16, Inputs = ["EN"], Outputs = ["Q0", "Q1"], Category = ChipCategory.Memory,
                 StateBits = 2, Next = (i, s) => i[0] ? s + 1 : s, Eval = _ => [false, false] },
+        // I/O parts with memory.
+        new() { Name = "EDGE", Summary = "Edge detector: RISE is 1 for one tick, on the tick IN goes from 0 to 1.", Cost = 12, Inputs = ["IN"], Outputs = ["RISE"], Category = ChipCategory.Memory,
+                StateBits = 1, Next = (i, s) => i[0] ? 1 : 0, StateEval = (i, s) => [i[0] && s == 0], DirectInputs = [0], Eval = _ => [false] },
+        new() { Name = "DEBOUNCE", Summary = "Debouncer: once IN has read the same on two ticks in a row, OUT takes that value from the next tick. A flicker never gets through.", Cost = 20,
+                Inputs = ["IN"], Outputs = ["OUT"], Category = ChipCategory.Memory, StateBits = 2, Next = (i, s) => DebounceNext(i[0], s), Eval = _ => [false] },
+        new() { Name = "PWM", Summary = "Dimmer: out of every 4 ticks, LED is on for L1 L0 of them (0 is off, 3 is almost full).", Cost = 30, Inputs = ["L0", "L1"], Outputs = ["LED"], Category = ChipCategory.Memory,
+                StateBits = 2, Next = (i, s) => s + 1, StateEval = (i, s) => [s < N(i, 0, 2)], DirectInputs = [0, 1], Eval = _ => [false] },
+        new() { Name = "SHIFT4", Summary = "Shift register: on each tick every bit moves up one place and IN comes in at Q0, so Q0 is the newest bit and Q3 the oldest.", Cost = 20,
+                Inputs = ["IN"], Outputs = Pins("Q", 4), Category = ChipCategory.Memory, StateBits = 4, Next = (i, s) => s << 1 | (i[0] ? 1 : 0), Eval = _ => [false, false, false, false] },
+        new() { Name = "PISO4", Summary = "Parallel to serial: on a tick where LOAD is 1, stores D0 to D3. On other ticks the bits move one place down toward OUT and a 0 comes in at the top.", Cost = 40,
+                Inputs = [.. Pins("D", 4), "LOAD"], Outputs = ["OUT"], Category = ChipCategory.Memory, StateBits = 4, Next = (i, s) => i[4] ? N(i, 0, 4) : s >> 1, Eval = _ => [false] },
+        new() { Name = "TX4", Summary = "UART transmitter: the line TX rests at 1. After a tick with SEND it sends a 0 start bit, then D0 to D3, then goes back to 1.", Cost = 60,
+                Inputs = ["SEND", .. Pins("D", 4)], Outputs = ["TX"], Category = ChipCategory.Memory,
+                StateBits = 6, Next = (i, s) => TxNext(i, s), StateEval = (_, s) => [TxLine(s)], Eval = _ => [true] },
+        new() { Name = "RX4", Summary = "UART receiver: a 0 on an idle line RX starts a frame of 4 data bits, low bit first. Then READY is 1 for a tick and D0 to D3 hold the data until the next frame.", Cost = 90,
+                Inputs = ["RX"], Outputs = [.. Pins("D", 4), "READY"], Category = ChipCategory.Memory, StateBits = 11, Next = (i, s) => RxNext(i[0], s), Eval = _ => new bool[5] },
+        new() { Name = "IRQ", Summary = "Interrupt flag: a rising edge on REQ sets INT, and it stays set until a tick with ACK. A new request beats ACK.", Cost = 20,
+                Inputs = ["REQ", "ACK"], Outputs = ["INT"], Category = ChipCategory.Memory, StateBits = 2, Next = (i, s) => IrqNext(i[0], i[1], s), Eval = _ => [false] },
         // The clock itself, for building memory from NAND gates. The evaluator drives its output.
         new() { Name = "CLK", Summary = "The clock signal: 0 while the logic settles, then a short pulse of 1 on every tick. With it, NAND gates wired in loops can remember, just like a REG.", Cost = 1,
                 Inputs = [], Outputs = ["CLK"], Category = ChipCategory.Memory, Eval = _ => [false] },
@@ -150,22 +203,83 @@ public static class Library
             Sequence = Seq(["1111011101111011"], (i, s) => ([(s & 1) == 1, (s & 2) == 2], i[0] ? (s + 1) & 3 : s)),
             Description = "Count clock ticks. Q1 Q0 is a 2-bit number that goes up by one on every tick where EN is 1, wrapping from 3 back to 0.\n\nHint: two REGs hold the count. Adding 1 is a job for a half adder." },
 
-        // ---------- Graphics chapter: how a GPU draws, ending with the splash screen for Lumen Games ----------
-        new() { Id = "g-top", Kind = LevelKind.Lesson, Chapter = "Graphics", Title = "Top half", Screen = true,
-            Inputs = XY, Outputs = ["ON"], Spec = i => [!i[5]],
-            Description = "Your circuit is now a pixel shader. It runs once for every pixel of an 8×8 screen, given that pixel's X and Y (3 bits each), and decides whether the pixel lights up.\n\nLight the top half of the screen." },
-        new() { Id = "g-corner", Kind = LevelKind.Lesson, Chapter = "Graphics", Title = "Corner square", Screen = true,
-            Inputs = XY, Outputs = ["ON"], Spec = i => [!i[2] && !i[5]],
-            Description = "Light the 4×4 square in the top-left corner: the pixels where X is less than 4 and Y is less than 4." },
-        new() { Id = "g-quads", Kind = LevelKind.Lesson, Chapter = "Graphics", Title = "Quarters", Screen = true,
-            Inputs = XY, Outputs = ["ON"], Spec = i => [i[2] ^ i[5]],
-            Description = "Light the top-right and bottom-left quarters, so the screen becomes a big checkerboard of four squares." },
-        new() { Id = "g-color", Kind = LevelKind.Lesson, Chapter = "Graphics", Title = "Colours", Screen = true,
-            Inputs = XY, Outputs = ["R", "G", "B"], Spec = i => [!i[5], i[2], !i[2] && !i[5]],
-            Description = "Pixels have colour. With three outputs, R, G and B, each pixel mixes red, green and blue light.\n\nR = the top half\nG = the right half\nB = the top-left corner square" },
-        new() { Id = "checker", Kind = LevelKind.Lesson, Chapter = "Graphics", Title = "Splash screen", Screen = true, Unlocks = "CHECKER",
-            Inputs = XY, Outputs = ["ON"], Spec = Chips["CHECKER"].Eval,
-            Description = "Lumen Games is building a game console and wants its own graphics chip. Before they hire anyone, they ask for a test piece: the boot screen.\n\nRender a checkerboard of 2×2 squares." },
+        // ---------- Input chapter: buttons and keyboards ----------
+        new() { Id = "i-edge", Kind = LevelKind.Lesson, Chapter = "Input", Title = "Edge detector", Unlocks = "EDGE",
+            Inputs = ["IN"], Outputs = ["RISE"],
+            Sequence = Seq(["0111001101000111"], (i, s) => ([i[0] && s == 0], i[0] ? 1 : 0)),
+            Description = "A button stays 1 for as long as it's held, but a computer usually wants to know the moment it was pressed.\n\nMake RISE 1 on the tick IN goes from 0 to 1, and only on that tick.\n\nHint: remember what IN was on the last tick." },
+        new() { Id = "i-debounce", Kind = LevelKind.Lesson, Chapter = "Input", Title = "Debouncer", Unlocks = "DEBOUNCE",
+            Inputs = ["IN"], Outputs = ["OUT"],
+            Sequence = Seq(["0101100111011110100011100"], (i, s) => ([Bit(s, 0)], DebounceNext(i[0], s))),
+            Description = "Metal contacts bounce: one press reads 1, 0, 1 for a moment before it settles.\n\nOUT starts at 0. Once IN has read the same on two ticks in a row, OUT takes that value from the next tick. Otherwise OUT keeps its value.\n\nHint: compare IN with what it was on the last tick, and only load OUT when they agree." },
+        new() { Id = "i-encode", Kind = LevelKind.Lesson, Chapter = "Input", Title = "Key encoder", Unlocks = "ENC4",
+            Inputs = Pins("K", 4), Outputs = ["C0", "C1", "ANY"], Spec = Chips["ENC4"].Eval,
+            Description = "Four keys, K0 to K3. The computer doesn't want four wires, it wants a key number.\n\nC1 C0 is the number of the key that is down. If several are down, the highest one wins. ANY is 1 while any key is down; with no key down, C1 C0 is 0." },
+        new() { Id = "i-scan", Kind = LevelKind.Lesson, Chapter = "Input", Title = "Keyboard scanner",
+            Inputs = ["COL0", "COL1"], Outputs = ["ROW0", "ROW1", "ROW2", "ROW3", "HIT", "K0", "K1", "K2"],
+            Sequence = Seq(["000000000001000101000100", "100010000000000001000100"],
+                (i, s) => ([s == 0, s == 1, s == 2, s == 3, i[0] || i[1], i[1], Bit(s, 0), Bit(s, 1)], (s + 1) & 3)),
+            Description = "A keyboard is a grid: 8 keys on 4 row wires and 2 column wires. Each key joins its row to its column when it's down.\n\nPower one row per tick, ROW0 on the first tick, then ROW1, ROW2, ROW3 and round again, and read the columns: COL0 or COL1 is 1 when a key on the powered row is down.\n\nHIT is 1 when either column is. K2 K1 is the row being powered and K0 is the column (COL1 wins), so K2 K1 K0 is the key number, 0 to 7." },
+
+        // ---------- Output chapter: lamps and displays ----------
+        new() { Id = "o-pwm", Kind = LevelKind.Lesson, Chapter = "Output", Title = "LED dimmer", Unlocks = "PWM",
+            Inputs = ["L0", "L1"], Outputs = ["LED"],
+            Sequence = Seq(Nums(2, 3, 3, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 2, 2, 2, 2), (i, s) => ([s < N(i, 0, 2)], (s + 1) & 3)),
+            Description = "An LED is either on or off, but switch it fast enough and your eye sees it dimmed.\n\nCount ticks round from 0 to 3. Light the LED while the count is less than the brightness L1 L0: level 0 is off, level 3 is on for 3 ticks out of 4.\n\nHint: a counter and a comparison." },
+        new() { Id = "o-seg", Kind = LevelKind.Lesson, Chapter = "Output", Title = "7-segment decoder", Unlocks = "SEG7",
+            Inputs = Pins("D", 4), Outputs = Segments, Spec = Chips["SEG7"].Eval,
+            Description = "A digit display has seven bars, A at the top, then clockwise B, C, D, E, F, and G across the middle.\n\nLight the bars that draw the hex digit D3 D2 D1 D0: 0 to 9, then A, b, C, d, E and F. The table shows every one." },
+        new() { Id = "o-mux", Kind = LevelKind.Lesson, Chapter = "Output", Title = "Display controller",
+            Inputs = [.. Pins("X", 4), .. Pins("Y", 4)], Outputs = [.. Segments, "DIG0", "DIG1"],
+            Sequence = Seq([.. Nums(4, 1, 1, 1, 1, 4, 4, 4, 4, 9, 9, 9, 9, 0, 0, 7, 7), .. Nums(4, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 8, 8, 3, 3)],
+                (i, s) => ([.. Seg7(N(i, s * 4, 4)), s == 0, s == 1], 1 - s)),
+            Description = "Two digits, but only one set of segment wires: real displays take turns, faster than the eye can follow.\n\nOn the first tick show digit X and switch on DIG0. On the next, show digit Y and switch on DIG1. Then X again, and so on." },
+
+        // ---------- Serial chapter: one wire, one bit at a time ----------
+        new() { Id = "s-parity", Kind = LevelKind.Lesson, Chapter = "Serial", Title = "Parity", Unlocks = "PAR4",
+            Inputs = Pins("D", 4), Outputs = ["P"], Spec = Chips["PAR4"].Eval,
+            Description = "Bits sent down a wire sometimes flip on the way. A parity bit catches one flip.\n\nP is 1 when an odd number of D0 to D3 are 1, so the data plus P always holds an even number of ones." },
+        new() { Id = "s-sipo", Kind = LevelKind.Lesson, Chapter = "Serial", Title = "Shift register", Unlocks = "SHIFT4",
+            Inputs = ["IN"], Outputs = Pins("Q", 4),
+            Sequence = Seq(["0110100111010010"], (i, s) => (Bools(s, 4), (s << 1 | (i[0] ? 1 : 0)) & 15)),
+            Description = "Bits arrive on one wire, one per tick. Collect them so you can read four at once.\n\nOn every tick, Q0 takes IN, Q1 takes the old Q0, Q2 the old Q1 and Q3 the old Q2. Everything starts at 0." },
+        new() { Id = "s-piso", Kind = LevelKind.Lesson, Chapter = "Serial", Title = "Parallel to serial", Unlocks = "PISO4",
+            Inputs = [.. Pins("D", 4), "LOAD"], Outputs = ["OUT"],
+            Sequence = Seq([.. Nums(4, 13, 13, 0, 7, 7, 2, 6, 6, 1, 15, 3, 10, 10, 0, 0, 5, 5, 5), "100000100001000010"],
+                (i, s) => ([Bit(s, 0)], i[4] ? N(i, 0, 4) : s >> 1)),
+            Description = "The other way round: send four bits down one wire.\n\nOn a tick where LOAD is 1, store D0 to D3. On every other tick, each stored bit moves one place down and a 0 comes in at the top. OUT shows the lowest stored bit, so D0, D1, D2 and D3 come out one after another.\n\nHint: in front of each REG, a MUX picks between loading and shifting." },
+        new() { Id = "s-tx", Kind = LevelKind.Lesson, Chapter = "Serial", Title = "UART transmitter", Unlocks = "TX4",
+            Inputs = ["SEND", .. Pins("D", 4)], Outputs = ["TX"],
+            Sequence = Seq(["010000000100000000100000", .. Nums(4, 3, 5, 3, 3, 0, 15, 8, 8, 1, 12, 12, 7, 7, 7, 0, 0, 2, 2, 9, 9, 9, 4, 4, 4)],
+                (i, s) => ([TxLine(s)], TxNext(i, s))),
+            Description = "A UART sends a number down a single wire. The line rests at 1.\n\nSEND is a one-tick pulse. On the tick after it, TX sends a start bit (0), then D0, D1, D2 and D3 on the next four ticks, as they were on the SEND tick. Then the line goes back to 1, which doubles as the stop bit.\n\nHint: store the data upside down in a PISO4, so the zeros it shifts in come out as the resting 1." },
+        new() { Id = "s-rx", Kind = LevelKind.Lesson, Chapter = "Serial", Title = "UART receiver", Unlocks = "RX4",
+            Inputs = ["RX"], Outputs = [.. Pins("D", 4), "READY"],
+            Sequence = Seq(["1100101111101110101100111"], (i, s) => (Bools(s, 5), RxNext(i[0], s))),
+            Description = "Now the other end of the wire. While the line rests at 1, a 0 is a start bit, and the next four ticks bring D0, D1, D2 and D3.\n\nOn the tick after the last data bit, show all four on D0 to D3 and make READY 1 for that one tick. Keep D0 to D3 until the next frame is complete.\n\nHint: a busy flag, a counter for the data bits, a shift register and four HOLDs." },
+
+        // ---------- Ports and interrupts: how the processor reaches all of this ----------
+        new() { Id = "p-dec", Kind = LevelKind.Lesson, Chapter = "Ports and interrupts", Title = "Address decoder", Unlocks = "DEC2",
+            Inputs = ["A0", "A1", "EN"], Outputs = ["Y0", "Y1", "Y2", "Y3"], Spec = Chips["DEC2"].Eval,
+            Description = "A processor talks to every device over the same wires and picks one with an address.\n\nWhile EN is 1, light the output numbered by A1 A0 (Y0 to Y3) and no other. While EN is 0, all four stay 0." },
+        new() { Id = "p-port", Kind = LevelKind.Lesson, Chapter = "Ports and interrupts", Title = "Output port",
+            Inputs = ["A0", "A1", "WR", .. Pins("D", 4)], Outputs = Pins("Q", 4),
+            Sequence = Seq([.. Nums(2, 0, 2, 2, 1, 2, 3, 2, 2, 0, 2, 2, 1), "011101110111", .. Nums(4, 9, 6, 6, 4, 11, 3, 3, 3, 12, 1, 1, 8)],
+                (i, s) => (Bools(s, 4), i[2] && N(i, 0, 2) == 2 ? N(i, 3, 4) : s)),
+            Description = "This device lives at port 2.\n\nWhen the processor writes (WR is 1) to address 2 (A1 A0), store D0 to D3 and show them on Q0 to Q3 from the next tick. Writes to any other port are for other devices: ignore them." },
+        new() { Id = "p-irq", Kind = LevelKind.Lesson, Chapter = "Ports and interrupts", Title = "Interrupt flag", Unlocks = "IRQ",
+            Inputs = ["REQ", "ACK"], Outputs = ["INT"],
+            Sequence = Seq(["0110000111111000011001100", "0000110000001100000100110"], (i, s) => ([Bit(s, 0)], IrqNext(i[0], i[1], s))),
+            Description = "Instead of the processor asking every device \"anything new?\" over and over, a device can raise its hand.\n\nOn the tick REQ goes from 0 to 1, set INT from the next tick. INT stays set until a tick where the processor answers with ACK. If a new request and ACK come on the same tick, the request wins, so it never gets lost." },
+        new() { Id = "p-pic", Kind = LevelKind.Lesson, Chapter = "Ports and interrupts", Title = "Interrupt controller",
+            Inputs = ["REQ0", "REQ1", "M0", "M1", "ACK"], Outputs = ["INT", "VEC"],
+            Sequence = Seq(["011000000001100000011000", "001100000110000001100000", "111111111111110000001111", "111111111110111111111111", "000010100000101000100110"],
+                (i, s) =>
+                {
+                    bool a0 = Bit(s, 0) && i[2], a1 = Bit(s, 2) && i[3], vec = !a0 && a1;
+                    return ([a0 || a1, vec], IrqNext(i[0], i[4] && a0, s & 3) | IrqNext(i[1], i[4] && vec, s >> 2 & 3) << 2);
+                }),
+            Description = "Two devices, one interrupt line to the processor.\n\nEach request line REQ0 and REQ1 has its own flag, set by a rising edge. M0 and M1 are masks: a flag only counts while its mask is 1. INT is 1 while any flag counts. VEC says which device to serve: 0 for device 0, 1 for device 1, and device 0 goes first when both count.\n\nACK clears the flag VEC points at, and only while INT is 1." },
 
         // ---------- Contracts: real devices for (fictional) clients ----------
         new() { Id = "fridge-door", Kind = LevelKind.Contract, Budget = 18, Title = "Fridge door module",
@@ -265,11 +379,6 @@ public static class Library
             Inputs = ["A", "B", "C"], Outputs = ["VOTE", "FAULT"],
             Spec = i => { int n = (i[0] ? 1 : 0) + (i[1] ? 1 : 0) + (i[2] ? 1 : 0); return [n >= 2, n is 1 or 2]; },
             Description = "Aircraft carry three copies of every critical sensor.\n\nVOTE is whatever at least two of A, B and C agree on. Raise FAULT when the three sensors don't all agree.\n\nHint: count the ones. You have a chip that counts three bits." },
-        new() { Id = "parity", Kind = LevelKind.Contract, Budget = 30, Title = "Parity bit",
-            Client = "DataStream Networks", Contact = "Sana Iqbal, protocols", Payout = 420, MinCredits = 700,
-            Inputs = ["D0", "D1", "D2", "D3"], Outputs = ["PARITY"],
-            Spec = i => [i[0] ^ i[1] ^ i[2] ^ i[3]],
-            Description = "We add a check bit to every packet so we can spot flipped bits.\n\nPARITY must be 1 when an odd number of D0 to D3 are 1, so the total count of ones (data plus parity) is always even." },
         new() { Id = "decoder", Kind = LevelKind.Contract, Budget = 60, Title = "Sign segment decoder",
             Client = "Lumina Signs", Contact = "Rafael Cruz, LED signs", Payout = 520, MinCredits = 700,
             Inputs = ["S0", "S1", "EN"], Outputs = ["L0", "L1", "L2", "L3"],
@@ -377,49 +486,79 @@ public static class Library
                 ([s == 3, s == 0], i[0] && !i[1] ? Math.Min(s + 1, 3) : i[1] && !i[0] ? Math.Max(s - 1, 0) : s)),
             Description = "Bitsy is going into production! One last job before the first hundred roll off the line.\n\nBitsy carries up to 3 parcels. Keep count: LOAD adds one and DROP takes one away. The count can't go above 3 or below 0, and if both happen on the same tick it stays the same. Light FULL at 3 parcels and EMPTY at 0. The count starts at 0." },
 
-        // Lumen Games hires you for graphics work: the shader jobs.
-        new() { Id = "diag", Kind = LevelKind.Contract, Budget = 30, Story = true, Title = "Loading bar", Screen = true, Unlocks = "DIAG",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 600, MinCredits = 1400, Requires = ["checker"],
-            Inputs = XY, Outputs = ["ON"], Spec = Chips["DIAG"].Eval,
-            Description = "Your splash screen won us over. We're building a console and we want our own graphics chip, and you're the first engineer we've hired for it.\n\nThe loading screen needs a diagonal sweep: light up the pixels where X equals Y. You built something for this already." },
-        new() { Id = "frame", Kind = LevelKind.Contract, Budget = 70, Story = true, Title = "HUD border", Screen = true, Unlocks = "FRAME",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 700, MinCredits = 1400, Requires = ["diag"],
-            Inputs = XY, Outputs = ["ON"], Spec = Chips["FRAME"].Eval,
-            Description = "Draw a 1-pixel border around the screen for the HUD: X is 0 or 7, or Y is 0 or 7.\n\n7 is 111 in binary, 0 is 000." },
-        new() { Id = "stripes", Kind = LevelKind.Contract, Budget = 40, Story = true, Title = "Speed lines", Screen = true, Unlocks = "STRIPES",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 700, MinCredits = 1400, Requires = ["frame"],
-            Inputs = XY, Outputs = ["ON"], Spec = Chips["STRIPES"].Eval,
-            Description = "Racing mode needs diagonal speed lines: a pixel is ON when bit 1 of (X + Y) is set.\n\nOnly the low two bits of X and Y matter. Your adder can help." },
-        new() { Id = "final", Kind = LevelKind.Contract, Budget = 100, Story = true, Title = "First frame (RGB)", Screen = true,
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 1500, MinCredits = 1400,
-            Requires = ["diag", "frame", "stripes"],
-            Inputs = XY, Outputs = ["R", "G", "B"],
-            Spec = i => [Frame(i), Diag(i), Stripes(i) && !Frame(i)],
-            Description = "The big one: the first full-colour frame from our own chip. Each pixel now has three outputs.\n\nR = border\nG = diagonal\nB = speed lines, but not on the border\n\nYour shader chips will make this quick." },
+        // ---------- I/O jobs for the random contract board ----------
+        new() { Id = "barcode", Kind = LevelKind.Contract, Budget = 20, Title = "Barcode check",
+            Client = "DataStream Networks", Contact = "Sana Iqbal, protocols", Payout = 420, MinCredits = 700, Requires = ["s-parity"],
+            Inputs = [.. Pins("D", 4), "P"], Outputs = ["OK"],
+            Spec = i => [Parity(N(i, 0, 4)) == i[4]],
+            Description = "Our scanners read four data bits and a parity bit from every label.\n\nThe parity bit P makes the number of ones in D0 to D3 plus P even. Light OK when the label passes that check, so we can rescan the ones that don't." },
+        new() { Id = "caps-lock", Kind = LevelKind.Contract, Budget = 24, Title = "Caps Lock lamp",
+            Client = "Keyforge Boards", Contact = "Ada Okoro, keyboard firmware", Payout = 380, MinCredits = 250, Requires = ["i-edge", "m-toggle"],
+            Inputs = ["KEY"], Outputs = ["LED"],
+            Sequence = Seq(["0111000110011111000100"], (i, s) => ([Bit(s, 1)], (i[0] ? 1 : 0) | ((s >> 1) ^ (i[0] && !Bit(s, 0) ? 1 : 0)) << 1)),
+            Description = "Every keyboard needs one.\n\nEach press of the KEY switches the LED: on the first press it comes on, on the next it goes off. Holding the key down counts as one press. The LED changes on the tick after the press and starts off." },
+        new() { Id = "knob", Kind = LevelKind.Contract, Budget = 24, Title = "Volume knob direction",
+            Client = "Rotor Instruments", Contact = "Hugo Feld, sensors", Payout = 440, MinCredits = 700, Requires = ["i-edge"],
+            Inputs = ["A", "B"], Outputs = ["UP", "DOWN"],
+            Sequence = Seq(["0110011001100110011001", "0011001100110110011000"],
+                (i, s) => { bool rise = i[0] && s == 0; return ([rise && !i[1], rise && i[1]], i[0] ? 1 : 0); }),
+            Description = "Our new knob has two contacts, A and B, that switch a little out of step as it turns.\n\nOn the tick A goes from 0 to 1, look at B. If B is 0 the knob turned up: pulse UP. If B is 1 it turned down: pulse DOWN. Each pulse lasts one tick." },
+        new() { Id = "scoreboard", Kind = LevelKind.Contract, Budget = 80, Title = "Scoreboard digit",
+            Client = "Arcadia Pinball", Contact = "Bea Lindqvist, cabinet hardware", Payout = 480, MinCredits = 700, Requires = ["o-seg"],
+            Inputs = Pins("D", 4), Outputs = Segments,
+            Spec = i => N(i, 0, 4) == 0 ? new bool[7] : Seg7(N(i, 0, 4)),
+            Description = "Our score shows on digit displays, and a score of 0042 looks silly.\n\nThis is the tens digit. Draw D3 D2 D1 D0 on the segments A to G like any hex digit, but leave every segment dark when the digit is 0." },
+        new() { Id = "baud", Kind = LevelKind.Contract, Budget = 24, Title = "Baud divider",
+            Client = "DataStream Networks", Contact = "Sana Iqbal, protocols", Payout = 400, MinCredits = 250, Requires = ["m-count"],
+            Inputs = ["EN"], Outputs = ["TICK"],
+            Sequence = Seq(["1111111101111111111"], (i, s) => ([i[0] && s == 3], i[0] ? (s + 1) & 3 : s)),
+            Description = "Our modems send slower than the clock runs, so they need a slower beat.\n\nCount the ticks where EN is 1. Every fourth one, make TICK 1 for that tick, then count from 0 again. While EN is 0, the count waits." },
 
-        // Lumen Games, part two: animation. The frame number joins X and Y as shader inputs.
-        new() { Id = "frame-timer", Kind = LevelKind.Contract, Budget = 50, Story = true, Title = "Frame timer",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 900, MinCredits = 1400, Requires = ["final", "m-count"],
-            Inputs = ["VSYNC"], Outputs = ["F0", "F1", "F2"],
-            Sequence = Seq(["1111101111111111"], (i, s) => ([(s & 1) == 1, (s & 2) == 2, (s & 4) == 4], i[0] ? (s + 1) & 7 : s)),
-            Description = "The still frame shipped. Now we want things to move.\n\nThe screen sends VSYNC each time it finishes drawing a frame. Count frames on F2 F1 F0: go up by one on every tick with VSYNC, wrapping from 7 back to 0. Your shaders will get this frame number as an input." },
-        new() { Id = "scroll", Kind = LevelKind.Contract, Budget = 30, Story = true, Screen = true, Unlocks = "SCROLL", Title = "Scrolling column",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 900, MinCredits = 1400, Requires = ["frame-timer"],
-            Inputs = XYF, Outputs = ["ON"], Spec = i => [Scroll(i)],
-            Description = "Your first animated shader. Besides X and Y, it now gets the frame number F (3 bits, 0 to 7) and runs for every pixel of all 8 frames.\n\nLight the column where X equals F, so a bar sweeps from left to right." },
-        new() { Id = "march", Kind = LevelKind.Contract, Budget = 40, Story = true, Screen = true, Unlocks = "MARCH", Title = "Marching stripes",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 1000, MinCredits = 1400, Requires = ["scroll"],
-            Inputs = XYF, Outputs = ["ON"], Spec = i => [March(i)],
-            Description = "Loading screens need marching stripes.\n\nA pixel is ON when bit 1 of (X + F) is set, using only the low two bits of X and F. The stripes shuffle along by one column every frame." },
-        new() { Id = "cursor", Kind = LevelKind.Contract, Budget = 36, Story = true, Screen = true, Title = "Blinking cursor",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 1000, MinCredits = 1400, Requires = ["march"],
-            Inputs = XYF, Outputs = ["ON"], Spec = i => [Cursor(i)],
-            Description = "The text console needs a cursor.\n\nDraw a 2×2 block in the bottom-left corner (X is 0 or 1, Y is 6 or 7) that blinks: visible on even frames (F0 is 0), hidden on odd ones." },
-        new() { Id = "anim-final", Kind = LevelKind.Contract, Budget = 110, Story = true, Screen = true, Title = "Animated title (RGB)",
-            Client = "Lumen Games", Contact = "Kira Sato, tech art", Payout = 2500, MinCredits = 1400, Requires = ["cursor"],
-            Inputs = XYF, Outputs = ["R", "G", "B"],
-            Spec = i => [Frame(i), Scroll(i), March(i) && !Frame(i)],
-            Description = "The console's boot animation, in full colour.\n\nR = border\nG = the scrolling column\nB = marching stripes, but not on the border\n\nYour shader chips will do most of the work." },
+        // Kestrel Kiosks: a two-person startup and its ticket kiosk, from the keypad to the I/O board.
+        new() { Id = "kk-keypad", Kind = LevelKind.Contract, Budget = 30, Story = true, Title = "Keypad",
+            Client = "Kestrel Kiosks", Contact = "Sol Ferreira, co-founder", Payout = 220, Requires = ["i-encode"],
+            Inputs = [.. Pins("K", 4), "LOCK"], Outputs = ["C0", "C1", "KEY", "BEEP"],
+            Spec = i => { int c = i[3] ? 3 : i[2] ? 2 : i[1] ? 1 : 0; bool any = i[..4].Any(b => b), on = any && !i[4]; return [on && Bit(c, 0), on && Bit(c, 1), on, any && i[4]]; },
+            Description = "Hi! We're two people building ticket kiosks for train stations, and we need someone who knows hardware. First, the keypad.\n\nIt has four keys, K0 to K3. Send the number of the highest key that is down on C1 C0 and light KEY while one is down. While the station LOCKs the kiosk, the keys do nothing: KEY and C1 C0 stay 0, and any key press sounds a BEEP instead." },
+        new() { Id = "kk-press", Kind = LevelKind.Contract, Budget = 40, Story = true, Title = "One press, one digit",
+            Client = "Kestrel Kiosks", Contact = "Sol Ferreira, co-founder", Payout = 300, MinCredits = 250, Requires = ["kk-keypad", "i-debounce", "i-edge"],
+            Inputs = ["KEY"], Outputs = ["DIGIT"],
+            Sequence = Seq(["0101110111100001011110001101111"], (i, s) => ([Bit(s, 0) && !Bit(s, 2)], DebounceNext(i[0], s & 3) | (s & 1) << 2)),
+            Description = "Testers at the station typed 1 and got 111. The keys bounce, and holding one down repeats it.\n\nClean up the KEY signal the way your debouncer does, and pulse DIGIT for one tick each time the clean signal goes from 0 to 1." },
+        new() { Id = "kk-price", Kind = LevelKind.Contract, Budget = 90, Story = true, Title = "Price display",
+            Client = "Kestrel Kiosks", Contact = "Sol Ferreira, co-founder", Payout = 420, MinCredits = 250, Requires = ["kk-press", "o-seg"],
+            Inputs = [.. Pins("D", 4), "BLANK"], Outputs = Segments,
+            Spec = i => { int v = N(i, 0, 4); return i[4] ? new bool[7] : v > 9 ? [false, false, false, false, false, false, true] : Seg7(v); },
+            Description = "The keypad works! Now the price display.\n\nDraw the digit D3 D2 D1 D0 on the segments A to G. Prices only use 0 to 9: for 10 to 15, show a dash (only G). While BLANK is 1, every segment stays dark." },
+        new() { Id = "kk-printer", Kind = LevelKind.Contract, Budget = 160, Story = true, Title = "Receipt printer",
+            Client = "Kestrel Kiosks", Contact = "Sol Ferreira, co-founder", Payout = 650, MinCredits = 700, Requires = ["kk-price", "s-tx", "s-parity"],
+            Inputs = ["SEND", .. Pins("D", 4)], Outputs = ["TX"],
+            Sequence = Seq(["0100000000100000000010000000", .. Nums(4, 0, 6, 6, 1, 1, 9, 9, 9, 9, 9, 11, 11, 2, 2, 2, 4, 4, 4, 4, 4, 15, 0, 0, 3, 3, 3, 3, 3)],
+                (i, s) =>
+                {
+                    int p = s & 7, d = s >> 3;
+                    bool tx = p switch { 1 => false, >= 2 and <= 5 => Bit(d, p - 2), 6 => Parity(d), _ => true };
+                    int next = i[0] ? 1 | N(i, 1, 4) << 3 : p is >= 1 and <= 5 ? (p + 1) | d << 3 : 0;
+                    return ([tx], next);
+                }),
+            Description = "Customers want receipts. The printer listens on a serial line, and it's picky: it wants a parity bit.\n\nThe line TX rests at 1. On the tick after a SEND pulse, send a start bit (0), then D0, D1, D2 and D3 as they were on the SEND tick, then a parity bit that makes the number of ones in the data plus parity even. Then back to 1." },
+        new() { Id = "kk-card", Kind = LevelKind.Contract, Budget = 40, Story = true, Title = "Card reader",
+            Client = "Kestrel Kiosks", Contact = "Sol Ferreira, co-founder", Payout = 700, MinCredits = 700, Requires = ["kk-printer", "p-irq"],
+            Inputs = ["CARD", "ACK"], Outputs = ["INT", "LED"],
+            Sequence = Seq(["0011111000001111110000", "0000010001000000100110"],
+                (i, s) => ([Bit(s, 0), i[0]], ((i[0] != Bit(s, 1)) || (Bit(s, 0) && !i[1]) ? 1 : 0) | (i[0] ? 2 : 0))),
+            Description = "Our kiosk's processor is busy drawing menus, so it can't keep checking the card slot.\n\nCARD is 1 while a card is in the slot. When a card goes in or comes out, raise INT from the next tick, and keep it up until the processor answers with ACK. A change on the same tick as ACK still raises INT. The LED by the slot is lit while a card is in." },
+        new() { Id = "kk-board", Kind = LevelKind.Contract, Budget = 100, Story = true, Finale = true, Title = "Kiosk I/O board",
+            Client = "Kestrel Kiosks", Contact = "Sol Ferreira, co-founder", Payout = 1500, MinCredits = 1400, Requires = ["kk-card", "p-port", "p-dec"],
+            Inputs = ["A0", "A1", "WR", .. Pins("D", 4)], Outputs = [.. Pins("Q", 4), "PRINT", "LAMP"],
+            Sequence = Seq([.. Nums(2, 0, 0, 1, 3, 3, 2, 0, 1, 0, 3, 1, 2, 3, 0), "01111110111011", .. Nums(4, 5, 5, 9, 1, 0, 7, 12, 3, 4, 0, 6, 15, 1, 2)],
+                (i, s) =>
+                {
+                    int a = N(i, 0, 2);
+                    bool wr = i[2];
+                    return ([.. Bools(s, 4), wr && a == 1, Bit(s, 4)], (wr && a == 0 ? N(i, 3, 4) : s & 15) | (wr && a == 3 ? (i[3] ? 16 : 0) : s & 16));
+                }),
+            Description = "The last piece: the board that connects our processor to everything you built. The processor writes to ports with A1 A0, WR and the data D0 to D3.\n\nPort 0 is the price display: a write stores D0 to D3 and shows them on Q0 to Q3 from the next tick. Port 1 is the printer: while the processor writes to it, PRINT is 1 right away. Port 3 is the service lamp: a write stores D0 and shows it on LAMP from the next tick. Port 2 belongs to the card reader; writes to it change nothing here." },
 
         new() { Id = "sandbox", Kind = LevelKind.Sandbox, Title = "Sandbox",
             Inputs = ["IN0", "IN1", "IN2", "IN3"], Outputs = ["OUT0", "OUT1", "OUT2", "OUT3"],
@@ -444,15 +583,16 @@ public static class Library
     public static List<string> Available(Level level, ISet<string> completed)
     {
         var list = new List<string> { "NAND" };
-        // Memory parts come with the memory chapter and are then usable in contracts, the sandbox and the workshop
-        // (not in the basics lessons).
+        // Memory parts come with the memory chapter and are then usable in the clocked chapters, contracts, the
+        // sandbox and the workshop (not in the basics lessons).
         bool memory = Career.TutorialDone(completed) &&
-            (level.Kind == LevelKind.Lesson && level.Chapter == "Memory" || level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop);
+            (level.Kind == LevelKind.Lesson && Career.ClockedChapters.Contains(level.Chapter) || level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop);
         if (memory) list.Add("REG");
         // Buses: where chips with bus pins get built and tried out, and on any level with bus terminals.
         if (level.HasBuses || Career.TutorialDone(completed) && level.Kind is LevelKind.Sandbox or LevelKind.Workshop)
             list.AddRange(["SPLIT4", "JOIN4"]);
-        if (Career.TutorialDone(completed) && level.Kind is LevelKind.Contract or LevelKind.Sandbox or LevelKind.Workshop) list.Add("HIGH");
+        // A steady 1 after the basics: free-running counters in the I/O chapters need one.
+        if (Career.TutorialDone(completed)) list.Add("HIGH");
         // The bare clock signal, for latches built from gates: only where loops are allowed.
         if (memory && (level.IsSequential || level.IsSandbox)) list.Add("CLK");
         foreach (var l in Levels)

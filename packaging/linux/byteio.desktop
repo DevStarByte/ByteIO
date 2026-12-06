@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=ByteIO
-Comment=Build a graphics chip from a single NAND gate
+Comment=Build the I/O chips of a computer from a single NAND gate
 Exec=byteio
 Terminal=false
 Categories=Game;LogicGame;Education;
-Keywords=logic;circuit;gates;puzzle;gpu;
+Keywords=logic;circuit;gates;puzzle;io;uart;
 Icon=byteio
 StartupWMClass=ByteIO

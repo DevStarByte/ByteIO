@@ -7,7 +7,6 @@ static partial class De_
         // ---------- Chapter names (Level.Chapter; compare in English, show via Loc.T) ----------
         ["Basics"] = "Grundlagen",
         ["Memory"] = "Speicher",
-        ["Graphics"] = "Grafik",
         ["Memory (after the basics)"] = "Speicher (nach den Grundlagen)",
         ["{0} (after the basics)"] = "{0} (nach den Grundlagen)",
 
@@ -36,18 +35,6 @@ static partial class De_
             "Addiert zwei 2-Bit-Zahlen (jeweils 0 bis 3). A0 und B0 sind die niedrigen Bits; S2 S1 S0 ist die Summe (0 bis 6).",
         ["EQ is 1 when the 3-bit numbers A and B are equal."] =
             "EQ ist 1, wenn die 3-Bit-Zahlen A und B gleich sind.",
-        ["Shader: ON for every other 2-by-2 square of the 8-by-8 screen, giving a checkerboard."] =
-            "Shader: ON für jedes zweite 2×2-Feld des 8×8-Bildschirms – ergibt ein Schachbrett.",
-        ["Shader: ON where X equals Y, drawing a diagonal line."] =
-            "Shader: ON, wo X gleich Y ist – zeichnet eine diagonale Linie.",
-        ["Shader: ON along the outer edge of the screen (X or Y is 0 or 7)."] =
-            "Shader: ON entlang des äußeren Bildschirmrands (X oder Y ist 0 oder 7).",
-        ["Shader: diagonal stripes two pixels wide."] =
-            "Shader: diagonale Streifen, zwei Pixel breit.",
-        ["Shader: lights the column X that equals the frame number F, so a line sweeps across over time."] =
-            "Shader: leuchtet in der Spalte X, die der Frame-Nummer F entspricht, sodass eine Linie mit der Zeit über den Bildschirm wandert.",
-        ["Shader: stripes that move one step each frame."] =
-            "Shader: Streifen, die sich mit jedem Frame einen Schritt weiterbewegen.",
         ["Memory: on each clock tick, stores D. Q shows what D was one tick ago."] =
             "Speicher: Speichert bei jedem Takt D. Q zeigt, was D einen Takt zuvor war.",
         ["Memory: on each clock tick where T is 1, Q flips. When T is 0, Q stays."] =
@@ -80,7 +67,6 @@ static partial class De_
         ["Return-to-home"] = "Rückkehr nach Hause",
         ["Pool gate alarm"] = "Pooltor-Alarm",
         ["Triple-redundant sensor"] = "Dreifach redundanter Sensor",
-        ["Parity bit"] = "Paritätsbit",
         ["Sign segment decoder"] = "Schilder-Decoder",
         ["Greenhouse climate"] = "Gewächshausklima",
         ["4-way data selector"] = "4-fach-Datenwähler",
@@ -91,16 +77,6 @@ static partial class De_
         ["Metro turnstile"] = "U-Bahn-Drehkreuz",
         ["Traffic light cycle"] = "Ampelzyklus",
         ["Coin credit"] = "Münzguthaben",
-        ["Splash screen"] = "Startbildschirm",
-        ["Loading bar"] = "Ladebalken",
-        ["HUD border"] = "HUD-Rahmen",
-        ["Speed lines"] = "Speed-Lines",
-        ["First frame (RGB)"] = "Erster Frame (RGB)",
-        ["Frame timer"] = "Frame-Zähler",
-        ["Scrolling column"] = "Wandernde Spalte",
-        ["Marching stripes"] = "Laufende Streifen",
-        ["Blinking cursor"] = "Blinkender Cursor",
-        ["Animated title (RGB)"] = "Animierter Titel (RGB)",
         ["Sandbox"] = "Sandbox",
 
         // ---------- Contract contacts (names stay, roles translated) ----------
@@ -125,7 +101,6 @@ static partial class De_
         ["Rafael Cruz, LED signs"] = "Rafael Cruz, LED-Schilder",
         ["Bea Lindqvist, cabinet hardware"] = "Bea Lindqvist, Gehäuse-Hardware",
         ["Victor Hale, security"] = "Victor Hale, Sicherheitsdienst",
-        ["Kira Sato, tech art"] = "Kira Sato, Tech-Art",
 
         // ---------- Lesson descriptions ----------
         ["Every chip starts with a single gate. A NAND outputs 0 only when both of its inputs are 1.\n\nBuild a NOT: OUT must always be the opposite of A. The coach on the board will walk you through it."] =
@@ -198,8 +173,6 @@ static partial class De_
             "Kinder und Pools passen nicht zusammen.\n\nLöse den Alarm aus (ALARM), wenn das Pooltor aufgeht (GATE) und kein Erwachsener in der Nähe ist (ADULT). Nachts (NIGHT) ertönt der Alarm bei jedem offenen Tor, ob mit Erwachsenem oder ohne.",
         ["Aircraft carry three copies of every critical sensor.\n\nVOTE is whatever at least two of A, B and C agree on. Raise FAULT when the three sensors don't all agree.\n\nHint: count the ones. You have a chip that counts three bits."] =
             "Flugzeuge haben jeden kritischen Sensor dreifach an Bord.\n\nVOTE ist der Wert, bei dem mindestens zwei von A, B und C übereinstimmen. Melde FAULT, wenn die drei Sensoren nicht alle übereinstimmen.\n\nTipp: Zähle die Einsen. Du hast einen Chip, der drei Bits zusammenzählt.",
-        ["We add a check bit to every packet so we can spot flipped bits.\n\nPARITY must be 1 when an odd number of D0 to D3 are 1, so the total count of ones (data plus parity) is always even."] =
-            "Wir hängen an jedes Paket ein Prüfbit an, damit wir gekippte Bits erkennen.\n\nPARITY muss 1 sein, wenn eine ungerade Anzahl von D0 bis D3 auf 1 steht, damit die Gesamtzahl der Einsen (Daten plus Parität) immer gerade ist.",
         ["Our shop sign has four lamps. The controller sends a lamp number on S1 S0 (0 to 3).\n\nLight exactly that lamp (L0 to L3) while the sign is ENabled, and none of them when it isn't."] =
             "Unser Ladenschild hat vier Lampen. Die Steuerung sendet eine Lampennummer auf S1 S0 (0 bis 3).\n\nLass genau diese Lampe (L0 bis L3) leuchten, solange das Schild aktiviert ist (EN), und keine, wenn nicht.",
         ["The sprinklers worked out. Now the greenhouse.\n\nThe thermometer reports a temperature level from 0 (cold) to 3 (hot) on T1 T0. Open the VENT at level 2 or above, but never in strong WIND. Run the HEATER at level 0."] =
@@ -220,42 +193,9 @@ static partial class De_
             "Eine Ampel mit vier Phasen: Grün (GREEN), dann Gelb (AMBER), dann Rot (RED), dann Rot und Gelb zusammen, dann wieder Grün.\n\nDie Ampel wechselt bei jedem Takt in die nächste Phase, solange RUN an ist, und bleibt stehen, solange es aus ist. Sie startet auf Grün.",
         ["The coin counter was a hit. The new machines take one coin at a time.\n\nCount the coins as they come in. On the tick the third coin arrives, VEND, and start counting from zero again."] =
             "Der Münzzähler war ein Erfolg. Die neuen Automaten nehmen eine Münze nach der anderen.\n\nZähle die Münzen, während sie eingeworfen werden. In dem Takt, in dem die dritte Münze ankommt, gib aus (VEND) und fang wieder bei null an zu zählen.",
-        ["Draw a 1-pixel border around the screen for the HUD: X is 0 or 7, or Y is 0 or 7.\n\n7 is 111 in binary, 0 is 000."] =
-            "Zeichne für das HUD einen 1 Pixel breiten Rahmen um den Bildschirm: X ist 0 oder 7, oder Y ist 0 oder 7.\n\n7 ist 111 im Binärsystem, 0 ist 000.",
-        ["Racing mode needs diagonal speed lines: a pixel is ON when bit 1 of (X + Y) is set.\n\nOnly the low two bits of X and Y matter. Your adder can help."] =
-            "Der Rennmodus braucht diagonale Speed-Lines: Ein Pixel ist ON, wenn Bit 1 von (X + Y) gesetzt ist.\n\nNur die zwei niedrigen Bits von X und Y zählen. Dein Addierer kann helfen.",
-        ["The big one: the first full-colour frame from our own chip. Each pixel now has three outputs.\n\nR = border\nG = diagonal\nB = speed lines, but not on the border\n\nYour shader chips will make this quick."] =
-            "Der große Moment: der erste vollfarbige Frame aus unserem eigenen Chip. Jedes Pixel hat jetzt drei Ausgänge.\n\nR = Rahmen\nG = Diagonale\nB = Speed-Lines, aber nicht auf dem Rahmen\n\nMit deinen Shader-Chips geht das schnell.",
-        ["The still frame shipped. Now we want things to move.\n\nThe screen sends VSYNC each time it finishes drawing a frame. Count frames on F2 F1 F0: go up by one on every tick with VSYNC, wrapping from 7 back to 0. Your shaders will get this frame number as an input."] =
-            "Das Standbild ist ausgeliefert. Jetzt soll sich etwas bewegen.\n\nDer Bildschirm sendet VSYNC, jedes Mal wenn er einen Frame fertig gezeichnet hat. Zähle die Frames auf F2 F1 F0: Erhöhe bei jedem Takt mit VSYNC um eins und springe von 7 wieder auf 0. Deine Shader bekommen diese Frame-Nummer als Eingang.",
-        ["Your first animated shader. Besides X and Y, it now gets the frame number F (3 bits, 0 to 7) and runs for every pixel of all 8 frames.\n\nLight the column where X equals F, so a bar sweeps from left to right."] =
-            "Dein erster animierter Shader. Neben X und Y bekommt er jetzt die Frame-Nummer F (3 Bits, 0 bis 7) und läuft für jedes Pixel aller 8 Frames.\n\nLass die Spalte leuchten, in der X gleich F ist, sodass ein Balken von links nach rechts wandert.",
-        ["Loading screens need marching stripes.\n\nA pixel is ON when bit 1 of (X + F) is set, using only the low two bits of X and F. The stripes shuffle along by one column every frame."] =
-            "Ladebildschirme brauchen laufende Streifen.\n\nEin Pixel ist ON, wenn Bit 1 von (X + F) gesetzt ist, wobei nur die zwei niedrigen Bits von X und F zählen. Die Streifen rücken mit jedem Frame eine Spalte weiter.",
-        ["The text console needs a cursor.\n\nDraw a 2×2 block in the bottom-left corner (X is 0 or 1, Y is 6 or 7) that blinks: visible on even frames (F0 is 0), hidden on odd ones."] =
-            "Die Textkonsole braucht einen Cursor.\n\nZeichne einen 2×2-Block in die untere linke Ecke (X ist 0 oder 1, Y ist 6 oder 7), der blinkt: sichtbar in geraden Frames (F0 ist 0), unsichtbar in ungeraden.",
-        ["The console's boot animation, in full colour.\n\nR = border\nG = the scrolling column\nB = marching stripes, but not on the border\n\nYour shader chips will do most of the work."] =
-            "Die Boot-Animation der Konsole, in voller Farbe.\n\nR = Rahmen\nG = die wandernde Spalte\nB = laufende Streifen, aber nicht auf dem Rahmen\n\nDeine Shader-Chips erledigen den Großteil der Arbeit.",
         ["Free build with every chip you've unlocked. No tests: click inputs to toggle them and watch the signals flow."] =
             "Freies Bauen mit allen Chips, die du freigeschaltet hast. Keine Tests: Klick auf Eingänge, um sie umzuschalten, und sieh zu, wie die Signale fließen.",
 
-        // ---------- Graphics chapter ----------
-        ["Top half"] = "Obere Hälfte",
-        ["Corner square"] = "Eckquadrat",
-        ["Quarters"] = "Viertel",
-        ["Colours"] = "Farben",
-        ["Your circuit is now a pixel shader. It runs once for every pixel of an 8×8 screen, given that pixel's X and Y (3 bits each), and decides whether the pixel lights up.\n\nLight the top half of the screen."] =
-            "Deine Schaltung ist jetzt ein Pixel-Shader. Sie läuft einmal für jedes Pixel eines 8×8-Bildschirms, bekommt dessen X und Y (je 3 Bits) und entscheidet, ob das Pixel leuchtet.\n\nLass die obere Hälfte des Bildschirms leuchten.",
-        ["Light the 4×4 square in the top-left corner: the pixels where X is less than 4 and Y is less than 4."] =
-            "Lass das 4×4-Quadrat in der oberen linken Ecke leuchten: die Pixel, bei denen X kleiner als 4 und Y kleiner als 4 ist.",
-        ["Light the top-right and bottom-left quarters, so the screen becomes a big checkerboard of four squares."] =
-            "Lass das obere rechte und das untere linke Viertel leuchten, sodass der Bildschirm ein großes Schachbrett aus vier Feldern wird.",
-        ["Pixels have colour. With three outputs, R, G and B, each pixel mixes red, green and blue light.\n\nR = the top half\nG = the right half\nB = the top-left corner square"] =
-            "Pixel haben Farbe. Mit drei Ausgängen, R, G und B, mischt jedes Pixel rotes, grünes und blaues Licht.\n\nR = die obere Hälfte\nG = die rechte Hälfte\nB = das Eckquadrat oben links",
-        ["Lumen Games is building a game console and wants its own graphics chip. Before they hire anyone, they ask for a test piece: the boot screen.\n\nRender a checkerboard of 2×2 squares."] =
-            "Lumen Games baut eine Spielkonsole und will einen eigenen Grafikchip. Bevor sie jemanden einstellen, wollen sie ein Probestück sehen: den Startbildschirm.\n\nZeichne ein Schachbrett aus 2×2-Feldern.",
-        ["Your splash screen won us over. We're building a console and we want our own graphics chip, and you're the first engineer we've hired for it.\n\nThe loading screen needs a diagonal sweep: light up the pixels where X equals Y. You built something for this already."] =
-            "Dein Startbildschirm hat uns überzeugt. Wir bauen eine Konsole und wollen einen eigenen Grafikchip, und du bist die erste Person, die wir als Ingenieur dafür einstellen.\n\nDer Ladebildschirm braucht einen diagonalen Strich: Lass die Pixel leuchten, bei denen X gleich Y ist. Dafür hast du schon etwas gebaut.",
 
         // ---------- More board jobs ----------
         ["Bike light"] = "Fahrradlicht",
@@ -294,5 +234,118 @@ static partial class De_
             "Ein Kunde sagt, Bitsy habe seinen Schreibtisch angerempelt, als niemand hingeschaut hat. Er will wissen, wann so etwas passiert.\n\nWenn HIT 1 ist, schalte die WARN-Lampe ab dem nächsten Takt ein und lass sie an, auch wenn der Rempler vorbei ist, bis jemand RESET drückt. Passiert beides im selben Takt, gewinnt RESET.",
         ["Bitsy is going into production! One last job before the first hundred roll off the line.\n\nBitsy carries up to 3 parcels. Keep count: LOAD adds one and DROP takes one away. The count can't go above 3 or below 0, and if both happen on the same tick it stays the same. Light FULL at 3 parcels and EMPTY at 0. The count starts at 0."] =
             "Bitsy geht in Serie! Ein letzter Auftrag, bevor die ersten hundert vom Band rollen.\n\nBitsy trägt bis zu 3 Pakete. Zähl mit: LOAD fügt eins hinzu, DROP nimmt eins weg. Der Zähler geht nicht über 3 und nicht unter 0, und passiert beides im selben Takt, bleibt er gleich. Bei 3 Paketen leuchtet FULL, bei 0 EMPTY. Der Zähler startet bei 0.",
+
+        // ---------- ByteIO ----------
+        ["Edge detector"] = "Flankenerkennung",
+        ["A button stays 1 for as long as it's held, but a computer usually wants to know the moment it was pressed.\n\nMake RISE 1 on the tick IN goes from 0 to 1, and only on that tick.\n\nHint: remember what IN was on the last tick."] =
+            "Ein Taster bleibt 1, solange er gedrückt wird, aber ein Computer will meist den Moment wissen, in dem er gedrückt wurde.\n\nMach RISE in dem Takt 1, in dem IN von 0 auf 1 wechselt, und nur in diesem Takt.\n\nTipp: Merk dir, was IN im letzten Takt war.",
+        ["Debouncer"] = "Entpreller",
+        ["Metal contacts bounce: one press reads 1, 0, 1 for a moment before it settles.\n\nOUT starts at 0. Once IN has read the same on two ticks in a row, OUT takes that value from the next tick. Otherwise OUT keeps its value.\n\nHint: compare IN with what it was on the last tick, and only load OUT when they agree."] =
+            "Metallkontakte prellen: Ein Druck liest sich einen Moment lang als 1, 0, 1, bevor er sich beruhigt.\n\nOUT startet bei 0. Sobald IN in zwei Takten hintereinander denselben Wert hatte, übernimmt OUT diesen Wert ab dem nächsten Takt. Sonst behält OUT seinen Wert.\n\nTipp: Vergleiche IN mit seinem Wert aus dem letzten Takt und lade OUT nur, wenn beide übereinstimmen.",
+        ["Key encoder"] = "Tastencodierer",
+        ["Four keys, K0 to K3. The computer doesn't want four wires, it wants a key number.\n\nC1 C0 is the number of the key that is down. If several are down, the highest one wins. ANY is 1 while any key is down; with no key down, C1 C0 is 0."] =
+            "Vier Tasten, K0 bis K3. Der Computer will keine vier Leitungen, er will eine Tastennummer.\n\nC1 C0 ist die Nummer der gedrückten Taste. Sind mehrere gedrückt, gewinnt die höchste. ANY ist 1, solange irgendeine Taste gedrückt ist; ist keine gedrückt, ist C1 C0 gleich 0.",
+        ["Keyboard scanner"] = "Tastatur-Scanner",
+        ["A keyboard is a grid: 8 keys on 4 row wires and 2 column wires. Each key joins its row to its column when it's down.\n\nPower one row per tick, ROW0 on the first tick, then ROW1, ROW2, ROW3 and round again, and read the columns: COL0 or COL1 is 1 when a key on the powered row is down.\n\nHIT is 1 when either column is. K2 K1 is the row being powered and K0 is the column (COL1 wins), so K2 K1 K0 is the key number, 0 to 7."] =
+            "Eine Tastatur ist ein Raster: 8 Tasten an 4 Zeilenleitungen und 2 Spaltenleitungen. Jede gedrückte Taste verbindet ihre Zeile mit ihrer Spalte.\n\nVersorge pro Takt eine Zeile mit Strom, im ersten Takt ROW0, dann ROW1, ROW2, ROW3 und wieder von vorn, und lies die Spalten: COL0 oder COL1 ist 1, wenn eine Taste in der versorgten Zeile gedrückt ist.\n\nHIT ist 1, wenn eine der Spalten 1 ist. K2 K1 ist die versorgte Zeile und K0 die Spalte (COL1 gewinnt), also ist K2 K1 K0 die Tastennummer, 0 bis 7.",
+        ["LED dimmer"] = "LED-Dimmer",
+        ["An LED is either on or off, but switch it fast enough and your eye sees it dimmed.\n\nCount ticks round from 0 to 3. Light the LED while the count is less than the brightness L1 L0: level 0 is off, level 3 is on for 3 ticks out of 4.\n\nHint: a counter and a comparison."] =
+            "Eine LED ist entweder an oder aus, aber schalte sie schnell genug, und dein Auge sieht sie gedimmt.\n\nZähle die Takte immer wieder von 0 bis 3. Lass die LED leuchten, solange der Zählerstand kleiner als die Helligkeit L1 L0 ist: Stufe 0 ist aus, Stufe 3 leuchtet 3 von 4 Takten.\n\nTipp: ein Zähler und ein Vergleich.",
+        ["7-segment decoder"] = "7-Segment-Decoder",
+        ["A digit display has seven bars, A at the top, then clockwise B, C, D, E, F, and G across the middle.\n\nLight the bars that draw the hex digit D3 D2 D1 D0: 0 to 9, then A, b, C, d, E and F. The table shows every one."] =
+            "Eine Ziffernanzeige hat sieben Balken: A oben, dann im Uhrzeigersinn B, C, D, E, F und G quer durch die Mitte.\n\nLass die Balken leuchten, die die Hex-Ziffer D3 D2 D1 D0 zeichnen: 0 bis 9, dann A, b, C, d, E und F. Die Tabelle zeigt jede davon.",
+        ["Display controller"] = "Anzeigesteuerung",
+        ["Two digits, but only one set of segment wires: real displays take turns, faster than the eye can follow.\n\nOn the first tick show digit X and switch on DIG0. On the next, show digit Y and switch on DIG1. Then X again, and so on."] =
+            "Zwei Ziffern, aber nur ein Satz Segmentleitungen: Echte Anzeigen wechseln sich ab, schneller als das Auge folgen kann.\n\nZeig im ersten Takt Ziffer X und schalte DIG0 ein. Im nächsten zeig Ziffer Y und schalte DIG1 ein. Dann wieder X und so weiter.",
+        ["Parity"] = "Parität",
+        ["Bits sent down a wire sometimes flip on the way. A parity bit catches one flip.\n\nP is 1 when an odd number of D0 to D3 are 1, so the data plus P always holds an even number of ones."] =
+            "Bits, die über eine Leitung geschickt werden, kippen manchmal unterwegs. Ein Paritätsbit erkennt ein gekipptes Bit.\n\nP ist 1, wenn eine ungerade Anzahl von D0 bis D3 1 ist, sodass die Daten plus P immer eine gerade Anzahl Einsen enthalten.",
+        ["Shift register"] = "Schieberegister",
+        ["Bits arrive on one wire, one per tick. Collect them so you can read four at once.\n\nOn every tick, Q0 takes IN, Q1 takes the old Q0, Q2 the old Q1 and Q3 the old Q2. Everything starts at 0."] =
+            "Bits kommen über eine Leitung an, eines pro Takt. Sammle sie, damit du vier auf einmal lesen kannst.\n\nIn jedem Takt übernimmt Q0 den Wert von IN, Q1 das alte Q0, Q2 das alte Q1 und Q3 das alte Q2. Alles startet bei 0.",
+        ["Parallel to serial"] = "Parallel zu seriell",
+        ["The other way round: send four bits down one wire.\n\nOn a tick where LOAD is 1, store D0 to D3. On every other tick, each stored bit moves one place down and a 0 comes in at the top. OUT shows the lowest stored bit, so D0, D1, D2 and D3 come out one after another.\n\nHint: in front of each REG, a MUX picks between loading and shifting."] =
+            "Andersherum: Schick vier Bits über eine Leitung.\n\nIn einem Takt, in dem LOAD 1 ist, speichere D0 bis D3. In jedem anderen Takt rückt jedes gespeicherte Bit eine Stelle nach unten, und oben kommt eine 0 nach. OUT zeigt das unterste gespeicherte Bit, also kommen D0, D1, D2 und D3 nacheinander heraus.\n\nTipp: Vor jedem REG wählt ein MUX zwischen Laden und Schieben.",
+        ["UART transmitter"] = "UART-Sender",
+        ["A UART sends a number down a single wire. The line rests at 1.\n\nSEND is a one-tick pulse. On the tick after it, TX sends a start bit (0), then D0, D1, D2 and D3 on the next four ticks, as they were on the SEND tick. Then the line goes back to 1, which doubles as the stop bit.\n\nHint: store the data upside down in a PISO4, so the zeros it shifts in come out as the resting 1."] =
+            "Ein UART schickt eine Zahl über eine einzige Leitung. Die Leitung ruht auf 1.\n\nSEND ist ein Impuls von einem Takt. Im Takt danach sendet TX ein Startbit (0), dann in den nächsten vier Takten D0, D1, D2 und D3, so wie sie im SEND-Takt waren. Dann geht die Leitung zurück auf 1, was zugleich das Stoppbit ist.\n\nTipp: Speichere die Daten umgedreht in einem PISO4, dann kommen die Nullen, die er nachschiebt, als ruhende 1 heraus.",
+        ["UART receiver"] = "UART-Empfänger",
+        ["Now the other end of the wire. While the line rests at 1, a 0 is a start bit, and the next four ticks bring D0, D1, D2 and D3.\n\nOn the tick after the last data bit, show all four on D0 to D3 and make READY 1 for that one tick. Keep D0 to D3 until the next frame is complete.\n\nHint: a busy flag, a counter for the data bits, a shift register and four HOLDs."] =
+            "Jetzt das andere Ende der Leitung. Solange die Leitung auf 1 ruht, ist eine 0 ein Startbit, und die nächsten vier Takte bringen D0, D1, D2 und D3.\n\nZeig im Takt nach dem letzten Datenbit alle vier auf D0 bis D3 und mach READY für genau diesen Takt 1. Behalte D0 bis D3, bis der nächste Rahmen vollständig ist.\n\nTipp: ein Belegt-Flag, ein Zähler für die Datenbits, ein Schieberegister und vier HOLDs.",
+        ["Address decoder"] = "Adressdecoder",
+        ["A processor talks to every device over the same wires and picks one with an address.\n\nWhile EN is 1, light the output numbered by A1 A0 (Y0 to Y3) and no other. While EN is 0, all four stay 0."] =
+            "Ein Prozessor spricht mit jedem Gerät über dieselben Leitungen und wählt eines per Adresse aus.\n\nSolange EN 1 ist, lass den Ausgang leuchten, den A1 A0 nummeriert (Y0 bis Y3), und keinen anderen. Solange EN 0 ist, bleiben alle vier 0.",
+        ["Output port"] = "Ausgabeport",
+        ["This device lives at port 2.\n\nWhen the processor writes (WR is 1) to address 2 (A1 A0), store D0 to D3 and show them on Q0 to Q3 from the next tick. Writes to any other port are for other devices: ignore them."] =
+            "Dieses Gerät wohnt an Port 2.\n\nWenn der Prozessor an Adresse 2 (A1 A0) schreibt (WR ist 1), speichere D0 bis D3 und zeig sie ab dem nächsten Takt auf Q0 bis Q3. Schreibzugriffe auf andere Ports sind für andere Geräte: Ignoriere sie.",
+        ["Interrupt flag"] = "Interrupt-Flag",
+        ["Instead of the processor asking every device \"anything new?\" over and over, a device can raise its hand.\n\nOn the tick REQ goes from 0 to 1, set INT from the next tick. INT stays set until a tick where the processor answers with ACK. If a new request and ACK come on the same tick, the request wins, so it never gets lost."] =
+            "Statt dass der Prozessor jedes Gerät immer wieder fragt „Gibt's was Neues?“, kann sich ein Gerät melden.\n\nIn dem Takt, in dem REQ von 0 auf 1 wechselt, setze INT ab dem nächsten Takt. INT bleibt gesetzt bis zu einem Takt, in dem der Prozessor mit ACK antwortet. Kommen eine neue Anfrage und ACK im selben Takt, gewinnt die Anfrage, damit sie nie verloren geht.",
+        ["Interrupt controller"] = "Interrupt-Controller",
+        ["Two devices, one interrupt line to the processor.\n\nEach request line REQ0 and REQ1 has its own flag, set by a rising edge. M0 and M1 are masks: a flag only counts while its mask is 1. INT is 1 while any flag counts. VEC says which device to serve: 0 for device 0, 1 for device 1, and device 0 goes first when both count.\n\nACK clears the flag VEC points at, and only while INT is 1."] =
+            "Zwei Geräte, eine Interrupt-Leitung zum Prozessor.\n\nJede Anfrageleitung REQ0 und REQ1 hat ihr eigenes Flag, das eine steigende Flanke setzt. M0 und M1 sind Masken: Ein Flag zählt nur, solange seine Maske 1 ist. INT ist 1, solange irgendein Flag zählt. VEC sagt, welches Gerät bedient werden soll: 0 für Gerät 0, 1 für Gerät 1, und Gerät 0 ist zuerst dran, wenn beide zählen.\n\nACK löscht das Flag, auf das VEC zeigt, und nur, solange INT 1 ist.",
+        ["Barcode check"] = "Barcode-Prüfung",
+        ["Our scanners read four data bits and a parity bit from every label.\n\nThe parity bit P makes the number of ones in D0 to D3 plus P even. Light OK when the label passes that check, so we can rescan the ones that don't."] =
+            "Unsere Scanner lesen von jedem Etikett vier Datenbits und ein Paritätsbit.\n\nDas Paritätsbit P macht die Anzahl der Einsen in D0 bis D3 plus P gerade. Lass OK leuchten, wenn das Etikett diese Prüfung besteht, damit wir die anderen neu scannen können.",
+        ["Caps Lock lamp"] = "Feststelltasten-Lampe",
+        ["Every keyboard needs one.\n\nEach press of the KEY switches the LED: on the first press it comes on, on the next it goes off. Holding the key down counts as one press. The LED changes on the tick after the press and starts off."] =
+            "Jede Tastatur braucht eine.\n\nJeder Druck auf KEY schaltet die LED um: Beim ersten Druck geht sie an, beim nächsten aus. Eine gedrückt gehaltene Taste zählt als ein Druck. Die LED wechselt im Takt nach dem Druck und ist am Anfang aus.",
+        ["Ada Okoro, keyboard firmware"] = "Ada Okoro, Tastatur-Firmware",
+        ["Volume knob direction"] = "Drehrichtung des Lautstärkereglers",
+        ["Our new knob has two contacts, A and B, that switch a little out of step as it turns.\n\nOn the tick A goes from 0 to 1, look at B. If B is 0 the knob turned up: pulse UP. If B is 1 it turned down: pulse DOWN. Each pulse lasts one tick."] =
+            "Unser neuer Drehknopf hat zwei Kontakte, A und B, die beim Drehen leicht versetzt schalten.\n\nSchau in dem Takt, in dem A von 0 auf 1 wechselt, auf B. Ist B 0, wurde der Knopf hochgedreht: Sende einen Impuls auf UP. Ist B 1, wurde er heruntergedreht: Sende einen Impuls auf DOWN. Jeder Impuls dauert einen Takt.",
+        ["Scoreboard digit"] = "Anzeigetafel-Ziffer",
+        ["Our score shows on digit displays, and a score of 0042 looks silly.\n\nThis is the tens digit. Draw D3 D2 D1 D0 on the segments A to G like any hex digit, but leave every segment dark when the digit is 0."] =
+            "Unser Punktestand erscheint auf Ziffernanzeigen, und ein Stand von 0042 sieht albern aus.\n\nDas hier ist die Zehnerstelle. Zeichne D3 D2 D1 D0 wie jede Hex-Ziffer auf die Segmente A bis G, aber lass alle Segmente dunkel, wenn die Ziffer 0 ist.",
+        ["Baud divider"] = "Baudraten-Teiler",
+        ["Our modems send slower than the clock runs, so they need a slower beat.\n\nCount the ticks where EN is 1. Every fourth one, make TICK 1 for that tick, then count from 0 again. While EN is 0, the count waits."] =
+            "Unsere Modems senden langsamer, als der Takt läuft, also brauchen sie einen langsameren Schlag.\n\nZähle die Takte, in denen EN 1 ist. Bei jedem vierten mach TICK für diesen Takt 1 und zähle dann wieder ab 0. Solange EN 0 ist, wartet der Zähler.",
+        ["Keypad"] = "Tastenfeld",
+        ["Hi! We're two people building ticket kiosks for train stations, and we need someone who knows hardware. First, the keypad.\n\nIt has four keys, K0 to K3. Send the number of the highest key that is down on C1 C0 and light KEY while one is down. While the station LOCKs the kiosk, the keys do nothing: KEY and C1 C0 stay 0, and any key press sounds a BEEP instead."] =
+            "Hallo! Wir sind zu zweit und bauen Fahrkartenautomaten für Bahnhöfe, und wir brauchen jemanden, der sich mit Hardware auskennt. Zuerst das Tastenfeld.\n\nEs hat vier Tasten, K0 bis K3. Sende die Nummer der höchsten gedrückten Taste auf C1 C0 und lass KEY leuchten, solange eine gedrückt ist. Solange der Bahnhof den Automaten sperrt (LOCK), tun die Tasten nichts: KEY und C1 C0 bleiben 0, und jeder Tastendruck löst stattdessen einen Piepton aus (BEEP).",
+        ["Sol Ferreira, co-founder"] = "Sol Ferreira, Co-Founder",
+        ["One press, one digit"] = "Ein Druck, eine Ziffer",
+        ["Testers at the station typed 1 and got 111. The keys bounce, and holding one down repeats it.\n\nClean up the KEY signal the way your debouncer does, and pulse DIGIT for one tick each time the clean signal goes from 0 to 1."] =
+            "Tester am Bahnhof haben 1 getippt und 111 bekommen. Die Tasten prellen, und gedrückt gehalten wiederholen sie sich.\n\nBereinige das KEY-Signal so, wie es dein Entpreller tut, und sende jedes Mal einen Impuls von einem Takt auf DIGIT, wenn das saubere Signal von 0 auf 1 wechselt.",
+        ["Price display"] = "Preisanzeige",
+        ["The keypad works! Now the price display.\n\nDraw the digit D3 D2 D1 D0 on the segments A to G. Prices only use 0 to 9: for 10 to 15, show a dash (only G). While BLANK is 1, every segment stays dark."] =
+            "Das Tastenfeld funktioniert! Jetzt die Preisanzeige.\n\nZeichne die Ziffer D3 D2 D1 D0 auf die Segmente A bis G. Preise nutzen nur 0 bis 9: Zeig für 10 bis 15 einen Strich (nur G). Solange BLANK 1 ist, bleiben alle Segmente dunkel.",
+        ["Receipt printer"] = "Belegdrucker",
+        ["Customers want receipts. The printer listens on a serial line, and it's picky: it wants a parity bit.\n\nThe line TX rests at 1. On the tick after a SEND pulse, send a start bit (0), then D0, D1, D2 and D3 as they were on the SEND tick, then a parity bit that makes the number of ones in the data plus parity even. Then back to 1."] =
+            "Die Kundschaft will Belege. Der Drucker hört auf einer seriellen Leitung, und er ist wählerisch: Er will ein Paritätsbit.\n\nDie Leitung TX ruht auf 1. Sende im Takt nach einem SEND-Impuls ein Startbit (0), dann D0, D1, D2 und D3, so wie sie im SEND-Takt waren, dann ein Paritätsbit, das die Anzahl der Einsen in Daten plus Parität gerade macht. Dann zurück auf 1.",
+        ["Card reader"] = "Kartenleser",
+        ["Our kiosk's processor is busy drawing menus, so it can't keep checking the card slot.\n\nCARD is 1 while a card is in the slot. When a card goes in or comes out, raise INT from the next tick, and keep it up until the processor answers with ACK. A change on the same tick as ACK still raises INT. The LED by the slot is lit while a card is in."] =
+            "Der Prozessor unseres Automaten ist mit dem Zeichnen der Menüs beschäftigt und kann nicht ständig den Kartenschlitz prüfen.\n\nCARD ist 1, solange eine Karte im Schlitz steckt. Wenn eine Karte hineingeschoben oder herausgezogen wird, setze INT ab dem nächsten Takt und halte es, bis der Prozessor mit ACK antwortet. Eine Änderung im selben Takt wie ACK setzt INT trotzdem. Die LED am Schlitz leuchtet, solange eine Karte steckt.",
+        ["Kiosk I/O board"] = "I/O-Platine des Automaten",
+        ["The last piece: the board that connects our processor to everything you built. The processor writes to ports with A1 A0, WR and the data D0 to D3.\n\nPort 0 is the price display: a write stores D0 to D3 and shows them on Q0 to Q3 from the next tick. Port 1 is the printer: while the processor writes to it, PRINT is 1 right away. Port 3 is the service lamp: a write stores D0 and shows it on LAMP from the next tick. Port 2 belongs to the card reader; writes to it change nothing here."] =
+            "Das letzte Stück: die Platine, die unseren Prozessor mit allem verbindet, was du gebaut hast. Der Prozessor schreibt mit A1 A0, WR und den Daten D0 bis D3 an Ports.\n\nPort 0 ist die Preisanzeige: Ein Schreibzugriff speichert D0 bis D3 und zeigt sie ab dem nächsten Takt auf Q0 bis Q3. Port 1 ist der Drucker: Solange der Prozessor an ihn schreibt, ist PRINT sofort 1. Port 3 ist die Servicelampe: Ein Schreibzugriff speichert D0 und zeigt es ab dem nächsten Takt auf LAMP. Port 2 gehört dem Kartenleser; Schreibzugriffe darauf ändern hier nichts.",
+        ["Input"] = "Eingabe",
+        ["Output"] = "Ausgabe",
+        ["Serial"] = "Seriell",
+        ["Ports and interrupts"] = "Ports und Interrupts",
+        ["Key encoder: C1 C0 is the number of the highest key that is down (K0 to K3), ANY is 1 while any key is down."] =
+            "Tastencodierer: C1 C0 ist die Nummer der höchsten gedrückten Taste (K0 bis K3), ANY ist 1, solange irgendeine Taste gedrückt ist.",
+        ["7-segment decoder: lights the segments A to G that draw the hex digit D3 D2 D1 D0 (0 to F)."] =
+            "7-Segment-Decoder: lässt die Segmente A bis G leuchten, die die Hex-Ziffer D3 D2 D1 D0 (0 bis F) zeichnen.",
+        ["Parity: P is 1 when an odd number of D0 to D3 are 1, so data plus P always holds an even number of ones."] =
+            "Parität: P ist 1, wenn eine ungerade Anzahl von D0 bis D3 1 ist, sodass Daten plus P immer eine gerade Anzahl Einsen enthalten.",
+        ["Address decoder: the output Y numbered by A1 A0 is 1, the other three are 0. With EN at 0, all four are 0."] =
+            "Adressdecoder: Der Ausgang Y mit der Nummer A1 A0 ist 1, die anderen drei sind 0. Ist EN 0, sind alle vier 0.",
+        ["Edge detector: RISE is 1 for one tick, on the tick IN goes from 0 to 1."] =
+            "Flankenerkennung: RISE ist einen Takt lang 1, in dem Takt, in dem IN von 0 auf 1 wechselt.",
+        ["Debouncer: once IN has read the same on two ticks in a row, OUT takes that value from the next tick. A flicker never gets through."] =
+            "Entpreller: Sobald IN in zwei Takten hintereinander denselben Wert hatte, übernimmt OUT diesen Wert ab dem nächsten Takt. Ein Flackern kommt nie durch.",
+        ["Dimmer: out of every 4 ticks, LED is on for L1 L0 of them (0 is off, 3 is almost full)."] =
+            "Dimmer: Von je 4 Takten ist LED in L1 L0 davon an (0 ist aus, 3 fast voll).",
+        ["Shift register: on each tick every bit moves up one place and IN comes in at Q0, so Q0 is the newest bit and Q3 the oldest."] =
+            "Schieberegister: In jedem Takt rückt jedes Bit eine Stelle nach oben und IN kommt bei Q0 herein, also ist Q0 das neueste Bit und Q3 das älteste.",
+        ["Parallel to serial: on a tick where LOAD is 1, stores D0 to D3. On other ticks the bits move one place down toward OUT and a 0 comes in at the top."] =
+            "Parallel zu seriell: Speichert D0 bis D3 in einem Takt, in dem LOAD 1 ist. In den anderen Takten rücken die Bits eine Stelle nach unten zu OUT, und oben kommt eine 0 nach.",
+        ["UART transmitter: the line TX rests at 1. After a tick with SEND it sends a 0 start bit, then D0 to D3, then goes back to 1."] =
+            "UART-Sender: Die Leitung TX ruht auf 1. Nach einem Takt mit SEND sendet sie ein Startbit 0, dann D0 bis D3, dann geht sie zurück auf 1.",
+        ["UART receiver: a 0 on an idle line RX starts a frame of 4 data bits, low bit first. Then READY is 1 for a tick and D0 to D3 hold the data until the next frame."] =
+            "UART-Empfänger: Eine 0 auf der ruhenden Leitung RX startet einen Rahmen aus 4 Datenbits, niedrigstes Bit zuerst. Dann ist READY einen Takt lang 1, und D0 bis D3 halten die Daten bis zum nächsten Rahmen.",
+        ["Interrupt flag: a rising edge on REQ sets INT, and it stays set until a tick with ACK. A new request beats ACK."] =
+            "Interrupt-Flag: Eine steigende Flanke auf REQ setzt INT, und es bleibt gesetzt bis zu einem Takt mit ACK. Eine neue Anfrage gewinnt gegen ACK.",
     };
 }
